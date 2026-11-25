@@ -187,10 +187,20 @@
     }
 
     @media (max-width: 900px) {
-      .founder-box { grid-template-columns: 1fr; text-align: center; }
-      .calc-box { grid-template-columns: 1fr; }
-      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-      .kanban-board { grid-template-columns: 1fr; }
+      .founder-box { grid-template-columns: 1fr; text-align: center; padding: 22px 16px; gap: 22px; margin-bottom: 32px; }
+      .founder-avatar-wrap { width: 164px; height: 164px; }
+      .founder-avatar-gem { font-size: 3.6rem; }
+      .founder-verified-badge { font-size: 0.65rem; padding: 3px 10px; }
+      .calc-box { grid-template-columns: 1fr; padding: 22px 16px; gap: 24px; margin-bottom: 32px; }
+      .calc-result-panel { padding: 20px 14px; }
+      .calc-big-num { font-size: clamp(1.8rem, 7vw, 2.4rem); }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 22px 0; }
+      .kpi-card { padding: 14px 10px; }
+      .kpi-num { font-size: clamp(1.45rem, 6vw, 1.9rem); }
+      .kpi-label { font-size: 0.7rem; letter-spacing: 0.5px; }
+      .hub-hero { padding: 24px 0 18px 0; }
+      .kanban-board { grid-template-columns: 1fr !important; gap: 14px; }
+      .kanban-col { padding: 16px 14px; }
     }
   </style>
 </head>
@@ -294,7 +304,7 @@
         <div class="founder-verified-badge">✓ ДИПЛОМ ПСИХОТЕРАПЕВТА</div>
       </div>
       <div>
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+        <div style="display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 10px;">
           <h3 style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--gold-starlight);">
             Ширванян Альберта Макичевна (Alberta Shirani)
           </h3>
@@ -328,24 +338,24 @@
       <div class="calc-box">
         <div>
           <div style="margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between;">
-              <label style="font-weight: 600; font-size: 0.95rem;">Стоимость 1 индивидуальной сессии:</label>
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;">
+              <label style="font-weight: 600; font-size: 0.92rem;">Стоимость 1 индивидуальной сессии:</label>
               <span id="calcPriceDisplay" style="color: var(--gold-starlight); font-family: var(--font-mono); font-weight: 700;">$150</span>
             </div>
             <input type="range" id="calcPrice" class="calc-range" min="40" max="600" step="10" value="150" oninput="updateCalculator();">
           </div>
 
           <div style="margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between;">
-              <label style="font-weight: 600; font-size: 0.95rem;">Количество сессий в месяц:</label>
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;">
+              <label style="font-weight: 600; font-size: 0.92rem;">Количество сессий в месяц:</label>
               <span id="calcSessionsDisplay" style="color: var(--emerald-primary); font-family: var(--font-mono); font-weight: 700;">20 сессий</span>
             </div>
             <input type="range" id="calcSessions" class="calc-range" min="4" max="60" step="2" value="20" oninput="updateCalculator();">
           </div>
 
           <div style="margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between;">
-              <label style="font-weight: 600; font-size: 0.95rem;">Резиденты Закрытого Клуба ($50/мес):</label>
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;">
+              <label style="font-weight: 600; font-size: 0.92rem;">Резиденты Закрытого Клуба ($50/мес):</label>
               <span id="calcClubDisplay" style="color: var(--gold-light); font-family: var(--font-mono); font-weight: 700;">50 участниц</span>
             </div>
             <input type="range" id="calcClub" class="calc-range" min="0" max="300" step="10" value="50" oninput="updateCalculator();">
@@ -500,7 +510,7 @@
         <button class="btn-secondary" style="padding:7px 14px; font-size:0.82rem; border-color:rgba(56,189,248,0.55); color:#7DD3FC;" onclick="filterIntlTasks('parallel', this)">⚡ Параллельные</button>
       </div>
 
-      <div class="kanban-board" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));" id="intlTasksBoard">
+      <div class="kanban-board" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));" id="intlTasksBoard">
         <div class="kanban-col" data-tier="today" style="border-top: 3px solid #F43F5E;">
           <div class="kanban-col-head" style="color:#FDA4AF;">
             <span>🔥 Сегодняшние (12.11)</span>

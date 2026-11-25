@@ -102,11 +102,66 @@
       z-index: 100;
     }
 
+    .slide-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
     @media (max-width: 900px) {
+      body {
+        overflow-y: auto;
+        overflow-x: clip;
+        height: auto;
+        min-height: 100vh;
+      }
+      .deck-viewport {
+        padding: 12px;
+        align-items: flex-start;
+      }
       .slide-frame {
-        padding: 30px;
+        padding: 20px 16px 24px 16px;
         aspect-ratio: auto;
-        min-height: 80vh;
+        min-height: auto;
+        gap: 18px;
+        overflow: visible;
+        border-radius: var(--radius-lg);
+      }
+      .slide-frame h1 {
+        font-size: clamp(1.55rem, 6.8vw, 2.2rem) !important;
+      }
+      .slide-frame h2 {
+        font-size: clamp(1.35rem, 5.8vw, 1.9rem) !important;
+      }
+      .slide-2col {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .slide-watermark {
+        position: static;
+        text-align: center;
+        margin-top: 12px;
+        font-size: 0.68rem;
+      }
+      .deck-controls {
+        position: sticky;
+        bottom: 0;
+        padding: 10px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: space-between;
+        z-index: 60;
+      }
+      .kb-hint {
+        display: none;
+      }
+      .speaker-notes-drawer {
+        bottom: 74px;
+        width: calc(100% - 24px);
+        padding: 14px 16px;
+        max-height: 45vh;
+        overflow-y: auto;
       }
     }
   </style>
@@ -215,7 +270,7 @@
         <span class="slide-counter">04 / 08</span>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;">
+      <div class="slide-2col">
         <div>
           <h2 style="font-family: var(--font-heading); font-size: 2.2rem; color: #FFFFFF; margin-bottom: 12px;">
             Государственный Диплом ФРДО РФ
@@ -328,7 +383,7 @@
         <span class="slide-counter">07 / 08</span>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;">
+      <div class="slide-2col">
         <div>
           <h2 style="font-family: var(--font-heading); font-size: 2.2rem; color: #FFFFFF; margin-bottom: 12px;">
             AI-Аватар и Мультиязычный Контент
@@ -370,11 +425,11 @@
           Мы берём на себя техническую инфраструктуру, Telegram Mini App, монтаж AI-роликов, рекламные воронки и приём платежей со всего мира. Альберта фокусируется на продукте и экспертности.
         </p>
 
-        <div style="display: flex; justify-content: center; gap: 16px;">
-          <a href="https://t.me/Alberta" target="_blank" class="btn-primary" style="padding: 16px 36px; font-size: 1rem;">
+        <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">
+          <a href="https://t.me/Alberta" target="_blank" class="btn-primary" style="padding: 14px 24px; font-size: 0.95rem;">
             ✈️ Начать Запуск в Telegram
           </a>
-          <a href="index.html" class="btn-secondary" style="padding: 16px 28px; font-size: 1rem;">
+          <a href="index.html" class="btn-secondary" style="padding: 14px 22px; font-size: 0.95rem;">
             🏛️ Вернуться в Штаб
           </a>
         </div>
@@ -391,11 +446,11 @@
       <a href="index.html" style="color: var(--gold-starlight); text-decoration: none; font-weight: 700;">
         ← В Штаб
       </a>
-      <span style="color: var(--text-dim);">|</span>
-      <span style="color: var(--text-muted);">Управление: ← / → или Пробел · F (Полноэкранный) · N (Заметки)</span>
+      <span class="kb-hint" style="color: var(--text-dim);">|</span>
+      <span class="kb-hint" style="color: var(--text-muted);">Управление: ← / → или Пробел · F (Полноэкранный) · N (Заметки)</span>
     </div>
 
-    <div style="display: flex; align-items: center; gap: 10px;">
+    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
       <button class="btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" onclick="toggleNotes();">
         📝 Заметки Спикера (N)
       </button>

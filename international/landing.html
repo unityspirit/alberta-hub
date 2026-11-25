@@ -127,9 +127,22 @@
     }
 
     @media (max-width: 768px) {
-      .hero-title { font-size: 2.2rem; }
-      .compare-grid { grid-template-columns: 1fr; }
-      .quiz-box { padding: 24px; }
+      .hero-cinematic { padding: 24px 0 20px 0; }
+      .hero-pretitle { font-size: 0.72rem; letter-spacing: 1.5px; }
+      .hero-title { font-size: clamp(1.65rem, 6.8vw, 2.2rem); }
+      .hero-subtitle { font-size: 0.95rem; margin-bottom: 22px; }
+      .compare-grid { grid-template-columns: 1fr; gap: 16px; margin: 22px 0; }
+      .compare-col-old, .compare-col-new { padding: 20px 16px; border-radius: var(--radius-lg); }
+      .quiz-box { padding: 20px 14px; margin: 24px auto; border-radius: var(--radius-lg); }
+      .quiz-option { padding: 13px 14px; font-size: 0.88rem; }
+      .pricing-card { padding: 24px 18px; border-radius: var(--radius-lg); }
+      .pricing-card.featured { margin-top: 12px; }
+      .pricing-price { font-size: 2rem; }
+      .hero-cinematic .btn-primary, .hero-cinematic .btn-secondary {
+        width: 100%;
+        padding: 14px 18px !important;
+        font-size: 0.92rem !important;
+      }
     }
   </style>
 </head>
