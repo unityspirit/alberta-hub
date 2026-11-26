@@ -1,0 +1,69 @@
+{
+  "schema_version": "variant-a-1.0",
+  "bot": "@AlbertaAlfaVer1Bot",
+  "backend": "https://alya-archetype-bot.onrender.com",
+  "storage_mode": "github-json-sync",
+  "updated_at": "2026-11-26T19:45:00Z",
+  "users": [
+    {
+      "uid": "u_alberta_test",
+      "name": "Альберта Ширани (Тест Эксперта)",
+      "tg_id": "alberta_owner",
+      "username": "@aliashirani",
+      "arch": "magician",
+      "vector": "style",
+      "plan": "vip_2500usd",
+      "result_id": "demo-magician-style",
+      "contact": "Основательница · тест полной матрицы 36 курсов",
+      "courses": [
+        "innocent_identity", "innocent_speech", "innocent_style",
+        "sage_identity", "sage_speech", "sage_style",
+        "explorer_identity", "explorer_speech", "explorer_style",
+        "rebel_identity", "rebel_speech", "rebel_style",
+        "magician_identity", "magician_speech", "magician_style",
+        "hero_identity", "hero_speech", "hero_style",
+        "lover_identity", "lover_speech", "lover_style",
+        "jester_identity", "jester_speech", "jester_style",
+        "everywoman_identity", "everywoman_speech", "everywoman_style",
+        "caregiver_identity", "caregiver_speech", "caregiver_style",
+        "creator_identity", "creator_speech", "creator_style",
+        "ruler_identity", "ruler_speech", "ruler_style"
+      ],
+      "updated_at": "2026-11-26"
+    },
+    {
+      "uid": "u_mshlomon_dev",
+      "name": "Shlomo (@MShlomoN)",
+      "tg_id": "386965305",
+      "username": "@MShlomoN",
+      "arch": "ruler",
+      "vector": "speech",
+      "plan": "vip_2500usd",
+      "result_id": "qa-alya-render-01",
+      "contact": "Технический лидер @AlbertaAlfaVer1Bot (@bmwecker)",
+      "courses": [
+        "ruler_speech",
+        "magician_style",
+        "sage_style",
+        "creator_style"
+      ],
+      "updated_at": "2026-11-26"
+    },
+    {
+      "uid": "u_sample_lead",
+      "name": "Елена М. (Входящий тест)",
+      "tg_id": "740112908",
+      "username": "@elena_opora",
+      "arch": "caregiver",
+      "vector": "identity",
+      "plan": "tripwire_490",
+      "result_id": "res-caregiver-490",
+      "contact": "Instagram Reels → Трипваер 490 ₽",
+      "courses": [
+        "caregiver_identity",
+        "innocent_speech"
+      ],
+      "updated_at": "2026-11-26"
+    }
+  ]
+}

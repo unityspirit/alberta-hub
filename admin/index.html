@@ -43,6 +43,7 @@
       --bg-surface: #FFFFFF;
       --bg-card: #EFE9DD;
       --bg-card-hover: #E5DDD0;
+      --gold-light: #7C5C14;
       --white: #0F172A;
       --text-dim: #475569;
       --border: rgba(78, 96, 71, 0.42);
@@ -329,12 +330,16 @@
         </div>
       </div>
       <div class="header-actions">
+        <div class="status-pill" id="ghStatusPill" title="Вариант А: хранение users.json в GitHub репозитории">
+          <span class="dot" id="ghDot"></span>
+          <span id="ghStatusText">GitHub: JSON репо</span>
+        </div>
         <div class="status-pill" id="renderStatusPill" title="Проверка доступности alya-archetype-bot.onrender.com">
           <span class="dot" id="renderDot"></span>
           <span id="renderStatusText">Render: проверка...</span>
         </div>
-        <a href="../" class="btn btn-sm">← Хаб</a>
-        <a href="../international/miniapp.html" class="btn btn-sm">📱 Mini App</a>
+        <a id="hubBackLink" href="../" class="btn btn-sm">← Хаб</a>
+        <a id="miniAppLink" href="../international/miniapp.html" class="btn btn-sm">📱 Mini App</a>
         <a href="https://alya-archetype-bot.onrender.com/docs" target="_blank" rel="noopener" class="btn btn-sm">⚙️ API Docs</a>
         <button class="btn btn-sm" onclick="ADMIN.toggleTheme()">🌓</button>
         <button class="btn btn-sm" onclick="ADMIN.logout()" id="logoutBtn">🚪</button>
@@ -348,6 +353,7 @@
       <button class="tab-btn active" data-tab="users" onclick="ADMIN.switchTab('users')">👥 Пользователи бота &amp; Доступы</button>
       <button class="tab-btn" data-tab="courses" onclick="ADMIN.switchTab('courses')">📚 36 курсов &amp; Шаблоны репо</button>
       <button class="tab-btn" data-tab="render" onclick="ADMIN.switchTab('render')">⚡ Render API &amp; Pain Radar</button>
+      <button class="tab-btn" data-tab="sync" onclick="ADMIN.switchTab('sync')">🐙 GitHub Sync (Вариант А)</button>
     </div>
   </nav>
 
@@ -357,7 +363,7 @@
       <div class="kpi-card">
         <div class="kpi-label">Пользователи в реестре</div>
         <div class="kpi-val" id="kpiUsers">0</div>
-        <div class="kpi-hint">@AlbertaAlfaVer1Bot + ручной ввод</div>
+        <div class="kpi-hint">@AlbertaAlfaVer1Bot + Вариант А JSON</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Платные / VIP клиенты</div>
@@ -377,13 +383,16 @@
     </section>
 
     <div class="info-banner">
-      <div>
-        <b>Режим хранения (GitHub Pages):</b> данные пользователей и выданных доступов сохраняются локально в <code>localStorage</code> браузера + доступны для мгновенного <b>Экспорта/Импорта JSON</b>. Когда в бэкенд Render будут добавлены <code>/admin/*</code> роуты, укажите endpoint во вкладке <b>Render API</b>.
+      <div id="syncBannerText">
+        <b>Вариант А (GitHub JSON Database):</b> стартовая база загружается из <code>./data/users.json</code> репозитория. При указании <b>GitHub PAT</b> во вкладке <b>GitHub Sync</b> каждый новый пользователь и доступ коммитится прямо в <code>users.json</code> через GitHub Contents API (без бэкенда).
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-sm" onclick="ADMIN.exportState()">⬇️ Экспорт JSON</button>
+        <button class="btn btn-gold btn-sm" onclick="ADMIN.commitUsersToGitHub()" id="quickCommitBtn">☁️ Коммит в GitHub</button>
+        <button class="btn btn-sm" onclick="ADMIN.pullUsersFromRepo(false)">🔄 Обновить из репо</button>
+        <button class="btn btn-sm" onclick="ADMIN.switchTab('sync')">⚙️ GitHub PAT</button>
+        <button class="btn btn-sm" onclick="ADMIN.exportState()">⬇️ Экспорт</button>
         <label class="btn btn-sm" style="cursor:pointer;">
-          ⬆️ Импорт JSON
+          ⬆️ Импорт
           <input type="file" accept=".json,application/json" style="display:none;" onchange="ADMIN.importState(event)" />
         </label>
       </div>
@@ -440,7 +449,11 @@
               </div>
               <div class="field">
                 <label for="uResultId">Render Result ID</label>
-                <input id="uResultId" class="input" placeholder="uuid из POST /score" />
+                <div style="display:flex; gap:6px;">
+                  <input id="uResultId" class="input" placeholder="uuid из POST /score" />
+                  <button type="button" class="btn btn-sm" onclick="ADMIN.lookupResultIntoForm()" title="Загрузить архетип и вектор боли с Render по Result ID">🔍 Render</button>
+                </div>
+                <div id="resultLookupHint" style="font-size:0.75rem; color:var(--text-dim); margin-top:2px;"></div>
               </div>
             </div>
             <div class="field">
@@ -531,29 +544,37 @@
             <input id="apiBaseInput" class="input" value="https://alya-archetype-bot.onrender.com" />
           </div>
           <div class="field">
-            <label for="apiAdminKey">Admin API Key (хранится только в вашем браузере)</label>
-            <input id="apiAdminKey" class="input" type="password" placeholder="Опционально — для будущих /admin/users эндпоинтов" />
+            <label for="apiAdminKey">Admin API Key (опционально, хранится только в браузере)</label>
+            <input id="apiAdminKey" class="input" type="password" placeholder="Для будущих /admin/* роутов" />
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-            <button class="btn btn-gold" onclick="ADMIN.pingRender()">🩺 Проверить Render /health</button>
-            <button class="btn" onclick="ADMIN.saveApiSettings()">Сохранить URL</button>
+            <button class="btn btn-gold btn-sm" onclick="ADMIN.pingRender()">🩺 /health</button>
+            <button class="btn btn-sm" onclick="ADMIN.probeRenderEndpoint('/questions')">❓ /questions (48)</button>
+            <button class="btn btn-sm" onclick="ADMIN.probeRenderEndpoint('/archetypes')">🎭 /archetypes</button>
+            <button class="btn btn-sm" onclick="ADMIN.probeRenderEndpoint('/content/results.json')">📄 /results.json</button>
+            <button class="btn btn-sm" onclick="ADMIN.saveApiSettings()">💾 Сохранить URL</button>
           </div>
-          <div style="font-size:0.84rem; color:var(--text-dim); margin-bottom:10px;">
-            Зафиксированные эндпоинты в live OpenAPI (<code>alya-archetype-bot.onrender.com</code>):
+          <div class="field" style="margin-top:8px;">
+            <label for="probeResultId">🔍 Проверка сохранённого результата (<code>GET /results/{result_id}</code>)</label>
+            <div style="display:flex; gap:8px;">
+              <input id="probeResultId" class="input" placeholder="Вставьте result_id из Telegram-бота или POST /score" />
+              <button class="btn btn-sm" onclick="ADMIN.probeResultById()">Загрузить</button>
+            </div>
           </div>
-          <ul style="list-style:none; font-size:0.82rem; font-family:var(--font-mono); display:flex; flex-direction:column; gap:6px;">
-            <li>• GET /health · GET /questions (48 вопросов)</li>
-            <li>• GET /archetypes · GET /archetypes/{id}</li>
-            <li>• POST /score · GET /results/{result_id}</li>
-            <li>• POST /telegram/webhook · GET /content/results.json</li>
-          </ul>
-          <pre id="renderProbeOutput" class="code-box" style="margin-top:12px;">Нажмите «Проверить Render /health» для live-теста из браузера...</pre>
+          <div class="field">
+            <label for="scoreTestArch">🎯 Live-тест движка (<code>POST /score</code>, без записи в БД)</label>
+            <div style="display:flex; gap:8px;">
+              <select id="scoreTestArch" class="select"></select>
+              <button class="btn btn-gold btn-sm" onclick="ADMIN.runScoreTest()">▶ Прогнать тест</button>
+            </div>
+          </div>
+          <pre id="renderProbeOutput" class="code-box" style="margin-top:12px;">Нажмите кнопку выше для живого CORS-запроса к alya-archetype-bot.onrender.com...</pre>
         </div>
 
         <div class="panel">
           <div class="panel-title">🧭 Схема шаблона репо (<code>content/courses.json</code>) &amp; Deep-Link бота</div>
           <p style="font-size:0.86rem; color:var(--text-dim); margin-bottom:12px;">
-            Каждый из 36 курсов имеет единый контракт ID <code>&lt;archetype&gt;_&lt;vector&gt;</code>, совместимый с движком <code>archetype_engine/scorer.py</code>, Pain Radar матрицей 12×3 и callback-командами <code>@AlbertaAlfaVer1Bot</code>.
+            Каждый из 36 курсов имеет единый контракт ID <code>&lt;archetype&gt;_&lt;vector&gt;</code>, совместимый с движком <code>archetype_engine/scorer.py</code>, Pain Radar матрицей 12×3 и callback-командами <code>@AlbertaAlfaVer1Bot</code>. Живой сервер <code>alya-archetype-bot.onrender.com</code> отдаёт <code>CORS</code> и реальные эндпоинты без прокси.
           </p>
           <pre class="code-box">{
   "course_id": "innocent_speech",
@@ -570,6 +591,59 @@
   "bot_deep_link": "https://t.me/AlbertaAlfaVer1Bot?start=course_innocent_speech",
   "repo_template": "templates/courses/innocent_speech.md"
 }</pre>
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="ADMIN.downloadAllCoursesJson()">⬇️ courses_36.json</button>
+            <button class="btn btn-sm" onclick="ADMIN.exportState()">⬇️ users.json</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VARIANT A GITHUB JSON SYNC -->
+    <section id="panel-sync" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">🐙 Вариант А — Синхронизация JSON с GitHub</div>
+          <p style="font-size:0.85rem; color:var(--text-dim); margin-bottom:14px;">
+            Админка читает общий файл <code>./data/users.json</code> прямо с GitHub Pages, а при подключённом GitHub PAT записывает изменения пользователей и доступов обратно в репозиторий через GitHub Contents API (реальные коммиты, токен хранится только в вашем браузере).
+          </p>
+          <div class="field">
+            <label for="ghRepoInput">Репозиторий (<code>owner/repo</code>)</label>
+            <input id="ghRepoInput" class="input" placeholder="bmwecker/alya-admin или unityspirit/alberta-hub" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field">
+              <label for="ghBranchInput">Ветка</label>
+              <input id="ghBranchInput" class="input" value="main" />
+            </div>
+            <div class="field">
+              <label for="ghUsersPathInput">Путь к users.json</label>
+              <input id="ghUsersPathInput" class="input" value="admin/data/users.json" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ghPatInput">GitHub Personal Access Token (PAT, только Contents Read/Write)</label>
+            <input id="ghPatInput" class="input" type="password" placeholder="ghp_... или github_pat_... (только локально в браузере)" autocomplete="off" />
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; margin-bottom:14px; cursor:pointer;">
+            <input type="checkbox" id="ghAutoCommitChk" onchange="ADMIN.saveGhSettings(true)" />
+            Автоматически коммитить изменения в GitHub после сохранения/доступа
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="ADMIN.saveGhSettings()">💾 Сохранить настройки</button>
+            <button class="btn btn-sm" onclick="ADMIN.testGhConnection()">🔑 Проверить PAT &amp; SHA</button>
+            <button class="btn btn-gold btn-sm" onclick="ADMIN.commitUsersToGitHub()">☁️ Коммит users.json в GitHub</button>
+            <button class="btn btn-sm" onclick="ADMIN.pullUsersFromGitHubApi()">⬇️ Стянуть из GitHub API</button>
+            <button class="btn btn-red btn-sm" onclick="ADMIN.clearGhPat()">🗑️ Забыть PAT</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">📜 Журнал синхронизации Вариант А</div>
+          <div style="font-size:0.84rem; color:var(--text-dim); margin-bottom:10px;">
+            Текущий статус файла в репозитории: <span id="ghShaDisplay" style="font-family:var(--font-mono);">не загружен</span>
+          </div>
+          <pre id="ghSyncLog" class="code-box">Ожидание: база загружена из ./data/users.json. Укажите PAT с правом Contents:write для прямых коммитов в репозиторий.</pre>
         </div>
       </div>
     </section>
@@ -690,9 +764,25 @@ class AlbertaAdminApp {
     this.storageUsersKey = 'alberta_admin_bot_users_v1';
     this.storageAuthKey = 'alberta_admin_session_v1';
     this.storageApiKey = 'alberta_admin_api_cfg_v1';
+    this.storageGhKey = 'alberta_admin_gh_cfg_v1';
+    this.storageDirtyKey = 'alberta_admin_dirty_v1';
     this.users = this.loadUsers();
     this.apiCfg = this.loadApiCfg();
+    this.ghCfg = this.loadGhCfg();
+    this.lastRepoSha = null;
     this.init();
+  }
+
+  detectDefaultGhTarget() {
+    const host = (window.location.hostname || '').toLowerCase();
+    const path = (window.location.pathname || '').toLowerCase();
+    if (host.includes('bmwecker.github.io')) {
+      return { repo: 'bmwecker/alya-admin', branch: 'main', path: 'data/users.json', standalone: true };
+    }
+    if (host.includes('unityspirit.github.io') && path.includes('/alberta-hub/admin')) {
+      return { repo: 'unityspirit/alberta-hub', branch: 'main', path: 'admin/data/users.json', standalone: false };
+    }
+    return { repo: 'bmwecker/alya-admin', branch: 'main', path: 'data/users.json', standalone: !path.includes('/alberta-hub/admin') };
   }
 
   loadUsers() {
@@ -707,9 +797,14 @@ class AlbertaAdminApp {
     return JSON.parse(JSON.stringify(SEED_USERS));
   }
 
-  saveUsers() {
+  saveUsers(skipAutoCommit = false) {
     localStorage.setItem(this.storageUsersKey, JSON.stringify(this.users));
+    localStorage.setItem(this.storageDirtyKey, '1');
     this.updateKpis();
+    this.updateGhStatusPill('Локальный черновик (не закоммичено)', 'warn');
+    if (!skipAutoCommit && this.ghCfg && this.ghCfg.autoCommit && this.ghCfg.pat && this.ghCfg.repo) {
+      this.commitUsersToGitHub(true);
+    }
   }
 
   loadApiCfg() {
@@ -720,14 +815,106 @@ class AlbertaAdminApp {
     return { baseUrl: 'https://alya-archetype-bot.onrender.com', adminKey: '' };
   }
 
-  init() {
+  loadGhCfg() {
+    const def = this.detectDefaultGhTarget();
+    try {
+      const raw = localStorage.getItem(this.storageGhKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          repo: parsed.repo || def.repo,
+          branch: parsed.branch || def.branch,
+          path: parsed.path || def.path,
+          pat: parsed.pat || '',
+          autoCommit: Boolean(parsed.autoCommit)
+        };
+      }
+    } catch (_) {}
+    return { repo: def.repo, branch: def.branch, path: def.path, pat: '', autoCommit: false };
+  }
+
+  updateGhStatusPill(text, state = 'ok') {
+    const dot = document.getElementById('ghDot');
+    const txt = document.getElementById('ghStatusText');
+    if (dot) dot.className = `dot ${state === 'err' ? 'err' : (state === 'ok' ? 'ok' : '')}`;
+    if (txt) txt.textContent = `GitHub: ${text}`;
+  }
+
+  toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  fromBase64Utf8(b64) {
+    const clean = String(b64 || '').replace(/\s+/g, '');
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  async pullUsersFromRepo(silent = true) {
+    try {
+      const resp = await fetch(`./data/users.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const list = Array.isArray(data) ? data : data.users;
+      if (Array.isArray(list) && list.length > 0) {
+        const dirty = localStorage.getItem(this.storageDirtyKey) === '1';
+        if (!dirty || !silent) {
+          this.users = list;
+          localStorage.setItem(this.storageUsersKey, JSON.stringify(this.users));
+          localStorage.removeItem(this.storageDirtyKey);
+          this.renderUsers();
+          this.updateKpis();
+          this.updateGhStatusPill('./data/users.json', 'ok');
+          if (!silent) this.toast(`База обновлена из репо (${list.length} пользователей)`);
+        } else {
+          this.updateGhStatusPill('Есть несохранённый черновик', 'warn');
+        }
+      }
+    } catch (e) {
+      if (!silent) this.toast(`Локальный режим (репо JSON: ${e.message})`);
+    }
+  }
+
+  async pullCoursesFromRepo() {
+    try {
+      const resp = await fetch(`./data/courses_36.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data && Array.isArray(data.courses) && data.courses.length === 36) {
+        COURSES_36.splice(0, COURSES_36.length, ...data.courses);
+        this.renderCourses();
+        this.renderUsers();
+      }
+    } catch (_) {}
+  }
+
+  async init() {
     this.checkAuth();
     this.populateArchetypeSelects();
+    const def = this.detectDefaultGhTarget();
+    if (def.standalone) {
+      const hubL = document.getElementById('hubBackLink');
+      const miniL = document.getElementById('miniAppLink');
+      if (hubL) { hubL.href = 'https://unityspirit.github.io/alberta-hub/'; hubL.target = '_blank'; }
+      if (miniL) { miniL.href = 'https://unityspirit.github.io/alberta-hub/international/miniapp.html'; miniL.target = '_blank'; }
+    }
     document.getElementById('apiBaseInput').value = this.apiCfg.baseUrl || 'https://alya-archetype-bot.onrender.com';
     document.getElementById('apiAdminKey').value = this.apiCfg.adminKey || '';
+    document.getElementById('ghRepoInput').value = this.ghCfg.repo || def.repo;
+    document.getElementById('ghBranchInput').value = this.ghCfg.branch || 'main';
+    document.getElementById('ghUsersPathInput').value = this.ghCfg.path || def.path;
+    document.getElementById('ghPatInput').value = this.ghCfg.pat || '';
+    document.getElementById('ghAutoCommitChk').checked = Boolean(this.ghCfg.autoCommit);
     this.renderUsers();
     this.renderCourses();
     this.updateKpis();
+    await this.pullCoursesFromRepo();
+    await this.pullUsersFromRepo(true);
     this.pingRender(true);
   }
 
@@ -780,9 +967,11 @@ class AlbertaAdminApp {
   populateArchetypeSelects() {
     const uArch = document.getElementById('uArch');
     const cArch = document.getElementById('courseFilterArch');
+    const sArch = document.getElementById('scoreTestArch');
     ARCHETYPES.forEach(a => {
       uArch.innerHTML += `<option value="${a.id}">${a.name} (${a.id})</option>`;
       cArch.innerHTML += `<option value="${a.id}">${a.name} (${a.id})</option>`;
+      if (sArch) sArch.innerHTML += `<option value="${a.id}">${a.name} (${a.id})</option>`;
     });
   }
 
@@ -1091,6 +1280,283 @@ class AlbertaAdminApp {
     };
     localStorage.setItem(this.storageApiKey, JSON.stringify(this.apiCfg));
     this.toast('Настройки Render API сохранены');
+  }
+
+  saveGhSettings(silent = false) {
+    this.ghCfg = {
+      repo: (document.getElementById('ghRepoInput').value || '').trim(),
+      branch: (document.getElementById('ghBranchInput').value || 'main').trim(),
+      path: (document.getElementById('ghUsersPathInput').value || 'admin/data/users.json').trim().replace(/^\/+/, ''),
+      pat: (document.getElementById('ghPatInput').value || '').trim(),
+      autoCommit: Boolean(document.getElementById('ghAutoCommitChk').checked)
+    };
+    localStorage.setItem(this.storageGhKey, JSON.stringify(this.ghCfg));
+    if (!silent) this.toast('Настройки GitHub Sync (Вариант А) сохранены в браузере');
+  }
+
+  clearGhPat() {
+    document.getElementById('ghPatInput').value = '';
+    this.saveGhSettings(true);
+    this.updateGhStatusPill('PAT удалён из браузера', 'warn');
+    document.getElementById('ghSyncLog').textContent = 'PAT очищен из localStorage. Для чтения остаётся ./data/users.json.';
+    this.toast('PAT удалён');
+  }
+
+  ghHeaders(pat) {
+    return {
+      'Authorization': `token ${pat}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+  }
+
+  async testGhConnection() {
+    this.saveGhSettings(true);
+    const { repo, branch, path, pat } = this.ghCfg;
+    const log = document.getElementById('ghSyncLog');
+    const shaEl = document.getElementById('ghShaDisplay');
+    if (!pat || !repo) {
+      this.toast('Укажите репозиторий (owner/repo) и GitHub PAT');
+      this.switchTab('sync');
+      return;
+    }
+    log.textContent = `Проверка PAT и ${repo}/${path} (${branch})...`;
+    try {
+      const uResp = await fetch('https://api.github.com/user', { headers: this.ghHeaders(pat) });
+      const uJson = await uResp.json();
+      if (!uResp.ok) {
+        this.updateGhStatusPill(`PAT ошибка HTTP ${uResp.status}`, 'err');
+        log.textContent = `❌ GitHub /user вернул HTTP ${uResp.status}: ${uJson.message || 'Bad credentials'}\nПроверьте срок/права токена (нужен Contents Read/Write).`;
+        return;
+      }
+      const cUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+      const cResp = await fetch(cUrl, { headers: this.ghHeaders(pat) });
+      const cJson = await cResp.json();
+      if (cResp.ok) {
+        this.lastRepoSha = cJson.sha;
+        if (shaEl) shaEl.textContent = `${cJson.sha.slice(0, 7)} (${repo})`;
+        this.updateGhStatusPill(`OK @${uJson.login}`, 'ok');
+        log.textContent = `✅ Авторизован: @${uJson.login}\nРепо: ${repo} [${branch}]\nФайл: ${path}\nSHA: ${cJson.sha}\nURL: ${cJson.html_url || ''}`;
+        this.toast(`GitHub подключён (@${uJson.login})`);
+      } else if (cResp.status === 404) {
+        this.lastRepoSha = null;
+        if (shaEl) shaEl.textContent = `файл будет создан (${repo})`;
+        this.updateGhStatusPill(`OK @${uJson.login} (новый файл)`, 'ok');
+        log.textContent = `✅ Авторизован: @${uJson.login}\nℹ️ Файл ${path} ещё не создан в ${repo}. При нажатии «Коммит users.json в GitHub» он создастся автоматически.`;
+      } else {
+        this.updateGhStatusPill(`Ошибка ${cResp.status}`, 'err');
+        log.textContent = `⚠️ /user OK (@${uJson.login}), но GET contents вернул HTTP ${cResp.status}: ${cJson.message || ''}`;
+      }
+    } catch (err) {
+      this.updateGhStatusPill('Ошибка сети', 'err');
+      log.textContent = `Ошибка запроса к GitHub API: ${err.message}`;
+    }
+  }
+
+  async pullUsersFromGitHubApi() {
+    this.saveGhSettings(true);
+    const { repo, branch, path, pat } = this.ghCfg;
+    const log = document.getElementById('ghSyncLog');
+    if (!pat || !repo) {
+      return this.pullUsersFromRepo(false);
+    }
+    try {
+      const cUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+      const resp = await fetch(cUrl, { headers: this.ghHeaders(pat) });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${data.message || ''}`);
+      this.lastRepoSha = data.sha;
+      const decoded = JSON.parse(this.fromBase64Utf8(data.content));
+      const list = Array.isArray(decoded) ? decoded : decoded.users;
+      if (!Array.isArray(list)) throw new Error('В JSON отсутствует массив users');
+      this.users = list;
+      localStorage.setItem(this.storageUsersKey, JSON.stringify(this.users));
+      localStorage.removeItem(this.storageDirtyKey);
+      this.renderUsers();
+      this.updateKpis();
+      this.updateGhStatusPill(`Стянуто (${data.sha.slice(0, 7)})`, 'ok');
+      document.getElementById('ghShaDisplay').textContent = `${data.sha.slice(0, 7)} (${repo})`;
+      log.textContent = `✅ Загружено пользователей из GitHub API: ${list.length}\nSHA: ${data.sha}`;
+      this.toast(`Загружено из GitHub: ${list.length} пользователей`);
+    } catch (err) {
+      log.textContent = `❌ Ошибка загрузки из GitHub API: ${err.message}`;
+      this.toast(`Ошибка GitHub API: ${err.message}`);
+    }
+  }
+
+  async commitUsersToGitHub(silent = false) {
+    this.saveGhSettings(true);
+    const { repo, branch, path, pat } = this.ghCfg;
+    const log = document.getElementById('ghSyncLog');
+    if (!pat || !repo) {
+      if (!silent) {
+        this.toast('Введите GitHub PAT во вкладке GitHub Sync (Вариант А)');
+        this.switchTab('sync');
+      }
+      return;
+    }
+    const payloadObj = {
+      schema_version: 'variant-a-1.0',
+      bot: '@AlbertaAlfaVer1Bot',
+      backend: this.apiCfg.baseUrl || 'https://alya-archetype-bot.onrender.com',
+      storage_mode: 'github-json-sync',
+      updated_at: new Date().toISOString(),
+      users: this.users
+    };
+    const b64 = this.toBase64Utf8(JSON.stringify(payloadObj, null, 2) + '\n');
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        // Fetch fresh SHA before PUT
+        const getUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+        const getResp = await fetch(getUrl, { headers: this.ghHeaders(pat) });
+        let curSha = null;
+        if (getResp.ok) {
+          const getJson = await getResp.json();
+          curSha = getJson.sha;
+        } else if (getResp.status !== 404) {
+          const errJ = await getResp.json().catch(() => ({}));
+          throw new Error(`GET SHA HTTP ${getResp.status}: ${errJ.message || ''}`);
+        }
+
+        const putUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+        const body = {
+          message: `admin(variant-a): update ${this.users.length} users & course grants`,
+          content: b64,
+          branch
+        };
+        if (curSha) body.sha = curSha;
+
+        const putResp = await fetch(putUrl, {
+          method: 'PUT',
+          headers: this.ghHeaders(pat),
+          body: JSON.stringify(body)
+        });
+        const putJson = await putResp.json();
+        if (putResp.status === 409 && attempt === 0) continue;
+        if (!putResp.ok) throw new Error(`HTTP ${putResp.status}: ${putJson.message || ''}`);
+
+        const newSha = (putJson.content && putJson.content.sha) || '';
+        const commitSha = (putJson.commit && putJson.commit.sha) || '';
+        this.lastRepoSha = newSha;
+        localStorage.removeItem(this.storageDirtyKey);
+        this.updateGhStatusPill(`Коммит ${commitSha.slice(0, 7)}`, 'ok');
+        const shaEl = document.getElementById('ghShaDisplay');
+        if (shaEl) shaEl.textContent = `${newSha.slice(0, 7)} (${repo})`;
+        if (log) {
+          log.textContent =
+            `✅ Закоммичено в GitHub (${repo}/${path})!\n` +
+            `Commit SHA: ${commitSha}\n` +
+            `Пользователей: ${this.users.length}\n` +
+            `Время: ${payloadObj.updated_at}`;
+        }
+        if (!silent) this.toast(`Вариант А: коммит ${commitSha.slice(0, 7)} выполнен!`);
+        return;
+      } catch (err) {
+        this.updateGhStatusPill('Ошибка коммита', 'err');
+        if (log) log.textContent = `❌ Ошибка коммита в GitHub: ${err.message}`;
+        if (!silent) this.toast(`Ошибка GitHub: ${err.message}`);
+        return;
+      }
+    }
+  }
+
+  async lookupResultIntoForm() {
+    const rid = (document.getElementById('uResultId').value || '').trim();
+    const hint = document.getElementById('resultLookupHint');
+    if (!rid) {
+      this.toast('Введите Render Result ID (uuid из POST /score)');
+      return;
+    }
+    const base = (this.apiCfg.baseUrl || 'https://alya-archetype-bot.onrender.com').replace(/\/+$/, '');
+    if (hint) hint.textContent = 'Запрос к Render...';
+    try {
+      const resp = await fetch(`${base}/results/${encodeURIComponent(rid)}`, { mode: 'cors' });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+      const primary = data.primary || {};
+      if (primary.id) document.getElementById('uArch').value = primary.id;
+      let vec = 'identity';
+      if (data.direction_profile && primary.id) {
+        let bestScore = -1;
+        for (const vKey of ['identity', 'speech', 'style']) {
+          const dp = data.direction_profile[vKey];
+          const sc = dp && dp.scores && typeof dp.scores[primary.id] === 'number' ? dp.scores[primary.id] : -1;
+          if (sc > bestScore) { bestScore = sc; vec = vKey; }
+        }
+      }
+      document.getElementById('uVector').value = vec;
+      const summary = `✅ Найдено: ${primary.name || primary.id} (${primary.score || '?'}%) · вектор ${vec}`;
+      if (hint) hint.textContent = summary;
+      this.toast(summary);
+    } catch (err) {
+      if (hint) hint.textContent = `⚠️ Render: ${err.message}`;
+      this.toast(`Не удалось загрузить Result ID: ${err.message}`);
+    }
+  }
+
+  async probeRenderEndpoint(path) {
+    const base = (this.apiCfg.baseUrl || 'https://alya-archetype-bot.onrender.com').replace(/\/+$/, '');
+    const out = document.getElementById('renderProbeOutput');
+    if (out) out.textContent = `GET ${base}${path}...`;
+    try {
+      const t0 = performance.now();
+      const resp = await fetch(`${base}${path}`, { mode: 'cors' });
+      const ms = Math.round(performance.now() - t0);
+      const data = await resp.json();
+      const preview = JSON.stringify(data, null, 2);
+      out.textContent = `HTTP ${resp.status} (${ms} ms) — GET ${path}\n` + (preview.length > 2600 ? preview.slice(0, 2600) + '\n... (обрезано для превью)' : preview);
+    } catch (err) {
+      out.textContent = `Ошибка GET ${path}: ${err.message}`;
+    }
+  }
+
+  async probeResultById() {
+    const rid = (document.getElementById('probeResultId').value || '').trim();
+    if (!rid) { this.toast('Введите result_id'); return; }
+    await this.probeRenderEndpoint(`/results/${encodeURIComponent(rid)}`);
+  }
+
+  async runScoreTest() {
+    const targetArch = document.getElementById('scoreTestArch').value || 'magician';
+    const base = (this.apiCfg.baseUrl || 'https://alya-archetype-bot.onrender.com').replace(/\/+$/, '');
+    const out = document.getElementById('renderProbeOutput');
+    if (out) out.textContent = `Загрузка 48 вопросов и прогон POST /score (цель: ${targetArch}, save: false)...`;
+    try {
+      const qResp = await fetch(`${base}/questions`, { mode: 'cors' });
+      const qData = await qResp.json();
+      const answers = {};
+      (qData.questions || []).forEach(q => {
+        if (q.type === 'situational') answers[q.id] = 'a';
+        else answers[q.id] = q.archetype === targetArch ? 5 : 2;
+      });
+      const t0 = performance.now();
+      const sResp = await fetch(`${base}/score`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers, save: false }),
+        mode: 'cors'
+      });
+      const ms = Math.round(performance.now() - t0);
+      const sData = await sResp.json();
+      const compact = {
+        http_status: sResp.status,
+        latency_ms: ms,
+        primary: { id: sData.primary?.id, name: sData.primary?.name, score: sData.primary?.score },
+        secondary: { id: sData.secondary?.id, name: sData.secondary?.name, score: sData.secondary?.score },
+        shadow: { id: sData.shadow?.id, name: sData.shadow?.name, score: sData.shadow?.score },
+        quality: sData.quality,
+        direction_profile_top: {
+          identity: sData.direction_profile?.identity?.top_archetype_name,
+          speech: sData.direction_profile?.speech?.top_archetype_name,
+          style: sData.direction_profile?.style?.top_archetype_name
+        }
+      };
+      out.textContent = `POST /score -> HTTP ${sResp.status} (${ms} ms)\n` + JSON.stringify(compact, null, 2);
+      this.toast(`POST /score: ${compact.primary.name} (${compact.primary.score}%)`);
+    } catch (err) {
+      out.textContent = `Ошибка POST /score: ${err.message}`;
+    }
   }
 
   async pingRender(silent = false) {
