@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Админ-панель @AlbertaAlfaVer1Bot · 36 курсов &amp; Доступы | Alberta Shirani × Global Spirit Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0B0D12;
+      --bg-surface: #121620;
+      --bg-card: #181F2C;
+      --bg-card-hover: #1F2839;
+      --gold: #D4AF37;
+      --gold-light: #F3E5AB;
+      --gold-glow: rgba(212, 175, 55, 0.22);
+      --sage: #4E6047;
+      --sage-light: #7E9576;
+      --alabaster: #F5F2EB;
+      --white: #F8FAFC;
+      --text-dim: #94A3B8;
+      --green: #10B981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --blue: #38BDF8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --amber: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #F43F5E;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --border: rgba(212, 175, 55, 0.30);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'Space Grotesk', monospace;
+    }
+    html.light-theme {
+      --bg-base: #F5F2EB;
+      --bg-surface: #FFFFFF;
+      --bg-card: #EFE9DD;
+      --bg-card-hover: #E5DDD0;
+      --white: #0F172A;
+      --text-dim: #475569;
+      --border: rgba(78, 96, 71, 0.42);
+      --border-card: rgba(15, 23, 42, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-base);
+      color: var(--white);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    a { color: var(--gold-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    /* Auth Gate */
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .auth-overlay.hidden { display: none; }
+    .auth-box {
+      width: 100%; max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .auth-title {
+      font-family: var(--font-serif);
+      font-size: 1.9rem; font-weight: 700;
+      color: var(--gold-light); margin-bottom: 6px;
+    }
+    .auth-sub { font-size: 0.88rem; color: var(--text-dim); margin-bottom: 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; min-width: 0; }
+    .field label { font-size: 0.78rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-sm);
+      color: var(--white); font-size: 0.92rem;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none; border-color: var(--gold);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-card);
+      background: var(--bg-card); color: var(--white);
+      font-size: 0.86rem; font-weight: 600; cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--gold); background: var(--bg-card-hover); }
+    .btn-gold {
+      background: linear-gradient(135deg, #D4AF37, #B78F22);
+      color: #0B0D12; border-color: transparent;
+    }
+    .btn-gold:hover { filter: brightness(1.06); background: linear-gradient(135deg, #DFBE4A, #C29927); }
+    .btn-green { background: var(--green-bg); border-color: rgba(16,185,129,0.4); color: #34D399; }
+    .btn-red { background: var(--red-bg); border-color: rgba(244,63,94,0.4); color: #FB7185; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 13, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    html.light-theme .topbar { background: rgba(245, 242, 235, 0.92); }
+    .topbar-inner {
+      max-width: 1420px; margin: 0 auto;
+      padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(212,175,55,0.28), rgba(78,96,71,0.35));
+      border: 1px solid var(--border); font-size: 1.15rem; flex-shrink: 0;
+    }
+    .brand-title { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
+    .brand-title span { color: var(--gold); }
+    .brand-sub { font-size: 0.74rem; color: var(--text-dim); font-family: var(--font-mono); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-family: var(--font-mono);
+      background: var(--bg-card); border: 1px solid var(--border-card);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(16,185,129,0.65); }
+    .dot.err { background: var(--red); }
+
+    /* Nav Tabs */
+    .nav-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-card);
+      overflow-x: auto;
+    }
+    .nav-inner {
+      max-width: 1420px; margin: 0 auto;
+      padding: 8px 18px; display: flex; gap: 8px; white-space: nowrap;
+    }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--text-dim);
+      font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--gold-glow); border-color: var(--border); color: var(--gold-light);
+    }
+    html.light-theme .tab-btn.active { color: #1F1A17; }
+
+    /* Layout */
+    .container { max-width: 1420px; margin: 0 auto; padding: 20px 18px 56px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--bg-surface); border: 1px solid var(--border-card);
+      border-radius: var(--radius); padding: 14px 16px; min-width: 0;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-family: var(--font-serif); font-size: 2rem; font-weight: 700; color: var(--gold-light); line-height: 1.15; margin-top: 4px; }
+    html.light-theme .kpi-val { color: #7C5C14; }
+    .kpi-hint { font-size: 0.76rem; color: var(--text-dim); margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+    .panel {
+      background: var(--bg-surface); border: 1px solid var(--border-card);
+      border-radius: var(--radius); padding: 18px; min-width: 0;
+    }
+    .panel-title {
+      font-family: var(--font-serif); font-size: 1.45rem; font-weight: 700;
+      margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Banner */
+    .info-banner {
+      background: linear-gradient(135deg, rgba(212,175,55,0.10), rgba(56,189,248,0.08));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 18px;
+      font-size: 0.85rem; color: var(--white);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* Tables & Cards */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .toolbar .input, .toolbar .select { width: auto; flex: 1 1 180px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-card); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 680px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-card); vertical-align: top; }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); background: var(--bg-card); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-family: var(--font-mono); font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .b-live { background: var(--green-bg); color: #34D399; border-color: rgba(16,185,129,0.35); }
+    .b-new { background: var(--gold-glow); color: var(--gold-light); border-color: var(--border); }
+    .b-vip { background: rgba(168,85,247,0.16); color: #C084FC; border-color: rgba(168,85,247,0.35); }
+    .b-lead { background: var(--blue-bg); color: var(--blue); border-color: rgba(56,189,248,0.35); }
+    .b-warn { background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    html.light-theme .b-new { color: #7C5C14; }
+
+    /* User card list on mobile/desktop */
+    .user-cards { display: flex; flex-direction: column; gap: 12px; }
+    .user-item {
+      background: var(--bg-card); border: 1px solid var(--border-card);
+      border-radius: 12px; padding: 14px; min-width: 0;
+    }
+    .user-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .user-meta { font-size: 0.78rem; color: var(--text-dim); font-family: var(--font-mono); word-break: break-all; }
+    .course-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .c-pill {
+      font-size: 0.74rem; padding: 3px 8px; border-radius: 6px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(11, 13, 18, 0.85);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+    }
+    .grants-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px; margin-top: 12px;
+    }
+    .grant-check {
+      display: flex; gap: 8px; align-items: flex-start;
+      padding: 8px 10px; border-radius: 8px;
+      background: var(--bg-card); border: 1px solid var(--border-card);
+      cursor: pointer; font-size: 0.8rem;
+    }
+    .grant-check.checked { border-color: var(--green); background: rgba(16,185,129,0.08); }
+    pre.code-box {
+      background: #07090D; color: #E2E8F0; border: 1px solid var(--border-card);
+      border-radius: 10px; padding: 14px; font-family: var(--font-mono);
+      font-size: 0.78rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 300;
+      background: var(--bg-card); border: 1px solid var(--gold);
+      color: var(--white); padding: 10px 16px; border-radius: 10px;
+      font-size: 0.85rem; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner, .nav-inner, .container { padding-left: 12px; padding-right: 12px; }
+      .panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH GATE -->
+  <div id="authGate" class="auth-overlay">
+    <div class="auth-box">
+      <div class="auth-title">Alberta Admin · 36 курсов</div>
+      <p class="auth-sub">Отдельная панель управления пользователями бота <b>@AlbertaAlfaVer1Bot</b>, платными доступами и каталогом матрицы 12×3.</p>
+      <form id="loginForm" onsubmit="ADMIN.login(event)">
+        <div class="field">
+          <label for="loginUser">Логин</label>
+          <input id="loginUser" class="input" type="text" placeholder="mshlomon / aliashirani / admin" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Пароль</label>
+          <input id="loginPass" class="input" type="password" placeholder="Пароль хаба" autocomplete="current-password" />
+        </div>
+        <div id="loginError" style="color:var(--red); font-size:0.82rem; margin-bottom:10px; display:none;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-gold" style="flex:1;">Войти в админку</button>
+          <button type="button" class="btn" onclick="ADMIN.loginGuest()">Демо-просмотр</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">👑</div>
+        <div>
+          <div class="brand-title">Alberta <span>Admin</span> &amp; Courses</div>
+          <div class="brand-sub">@AlbertaAlfaVer1Bot · 12×3 Matrix Console</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="status-pill" id="renderStatusPill" title="Проверка доступности alya-archetype-bot.onrender.com">
+          <span class="dot" id="renderDot"></span>
+          <span id="renderStatusText">Render: проверка...</span>
+        </div>
+        <a href="../" class="btn btn-sm">← Хаб</a>
+        <a href="../international/miniapp.html" class="btn btn-sm">📱 Mini App</a>
+        <a href="https://alya-archetype-bot.onrender.com/docs" target="_blank" rel="noopener" class="btn btn-sm">⚙️ API Docs</a>
+        <button class="btn btn-sm" onclick="ADMIN.toggleTheme()">🌓</button>
+        <button class="btn btn-sm" onclick="ADMIN.logout()" id="logoutBtn">🚪</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <button class="tab-btn active" data-tab="users" onclick="ADMIN.switchTab('users')">👥 Пользователи бота &amp; Доступы</button>
+      <button class="tab-btn" data-tab="courses" onclick="ADMIN.switchTab('courses')">📚 36 курсов &amp; Шаблоны репо</button>
+      <button class="tab-btn" data-tab="render" onclick="ADMIN.switchTab('render')">⚡ Render API &amp; Pain Radar</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- KPI ROW -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Пользователи в реестре</div>
+        <div class="kpi-val" id="kpiUsers">0</div>
+        <div class="kpi-hint">@AlbertaAlfaVer1Bot + ручной ввод</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Платные / VIP клиенты</div>
+        <div class="kpi-val" id="kpiPaid">0</div>
+        <div class="kpi-hint">Tripwire · Клуб $50 · VIP $2,500</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Выдано доступов к курсам</div>
+        <div class="kpi-val" id="kpiGrants">0</div>
+        <div class="kpi-hint">По всем профилям пользователей</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Матрица курсов (12×3)</div>
+        <div class="kpi-val">36</div>
+        <div class="kpi-hint">12 [LIVE] в Render · 24 [TEMPLATE]</div>
+      </div>
+    </section>
+
+    <div class="info-banner">
+      <div>
+        <b>Режим хранения (GitHub Pages):</b> данные пользователей и выданных доступов сохраняются локально в <code>localStorage</code> браузера + доступны для мгновенного <b>Экспорта/Импорта JSON</b>. Когда в бэкенд Render будут добавлены <code>/admin/*</code> роуты, укажите endpoint во вкладке <b>Render API</b>.
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="ADMIN.exportState()">⬇️ Экспорт JSON</button>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          ⬆️ Импорт JSON
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="ADMIN.importState(event)" />
+        </label>
+      </div>
+    </div>
+
+    <!-- TAB 1: USERS & ACCESS GRANTS -->
+    <section id="panel-users" class="tab-panel active">
+      <div class="grid-2">
+        <!-- ADD / EDIT USER FORM -->
+        <div class="panel">
+          <div class="panel-title">
+            <span id="formHeading">➕ Добавить пользователя бота</span>
+            <button class="btn btn-sm" onclick="ADMIN.resetForm()" type="button">Сброс</button>
+          </div>
+          <form onsubmit="ADMIN.saveUser(event)">
+            <input type="hidden" id="editUserId" />
+            <div class="field">
+              <label for="uName">Имя / ФИО</label>
+              <input id="uName" class="input" required placeholder="Например: Анна Соколова" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="field">
+                <label for="uTgId">Telegram ID</label>
+                <input id="uTgId" class="input" required placeholder="123456789" />
+              </div>
+              <div class="field">
+                <label for="uUsername">@username</label>
+                <input id="uUsername" class="input" placeholder="@anna_s" />
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="field">
+                <label for="uArch">Главный архетип</label>
+                <select id="uArch" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="uVector">Вектор боли (Pain)</label>
+                <select id="uVector" class="select">
+                  <option value="identity">identity — Личность</option>
+                  <option value="speech">speech — Речь и границы</option>
+                  <option value="style">style — Стиль и бренд</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="field">
+                <label for="uPlan">Тариф / Оплата</label>
+                <select id="uPlan" class="select">
+                  <option value="lead">Лид (бесплатный тест)</option>
+                  <option value="tripwire_490">Tripwire 490 ₽ / $5</option>
+                  <option value="club_50usd">Клуб $50 / 4,900 ₽</option>
+                  <option value="vip_2500usd">VIP $2,500 / 150k ₽</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="uResultId">Render Result ID</label>
+                <input id="uResultId" class="input" placeholder="uuid из POST /score" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="uContact">Телефон / Email / Заметка</label>
+              <textarea id="uContact" class="textarea" rows="2" placeholder="Источник трафика, запрос на диагностику..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold" style="width:100%;">💾 Сохранить пользователя</button>
+          </form>
+        </div>
+
+        <!-- USERS LIST -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>📋 Мониторинг пользователей и доступов</span>
+            <span style="font-size:0.8rem; color:var(--text-dim); font-family:var(--font-mono);" id="usersShownCount">0 записей</span>
+          </div>
+          <div class="toolbar">
+            <input id="userSearch" class="input" placeholder="Поиск по имени, @username, Telegram ID, result_id..." oninput="ADMIN.renderUsers()" />
+            <select id="userFilterPlan" class="select" onchange="ADMIN.renderUsers()">
+              <option value="all">Все тарифы</option>
+              <option value="paid">Только с оплатой / доступом</option>
+              <option value="lead">Лиды (без оплат)</option>
+              <option value="vip_2500usd">VIP ($2,500)</option>
+              <option value="club_50usd">Клуб ($50)</option>
+              <option value="tripwire_490">Tripwire (490 ₽)</option>
+            </select>
+          </div>
+          <div id="usersList" class="user-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 36 COURSES CATALOG & REPO TEMPLATE -->
+    <section id="panel-courses" class="tab-panel">
+      <div class="panel">
+        <div class="panel-title">
+          <span>📚 Полный каталог 36 курсов (12 архетипов × 3 вектора)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="ADMIN.downloadAllCoursesJson()">⬇️ Скачать courses_36.json</button>
+            <button class="btn btn-sm" onclick="ADMIN.copyAllCoursesJson()">📋 Копировать JSON матрицы</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input id="courseSearch" class="input" placeholder="Поиск курса по названию, course_id или триггеру боли..." oninput="ADMIN.renderCourses()" />
+          <select id="courseFilterArch" class="select" onchange="ADMIN.renderCourses()">
+            <option value="all">Все 12 архетипов</option>
+          </select>
+          <select id="courseFilterVec" class="select" onchange="ADMIN.renderCourses()">
+            <option value="all">Все 3 вектора</option>
+            <option value="identity">identity — Личность</option>
+            <option value="speech">speech — Речь</option>
+            <option value="style">style — Стиль</option>
+          </select>
+          <select id="courseFilterStatus" class="select" onchange="ADMIN.renderCourses()">
+            <option value="all">LIVE + TEMPLATE (36)</option>
+            <option value="LIVE">Только [LIVE] в Render (12)</option>
+            <option value="NEW">Только [TEMPLATE] новые (24)</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>ID &amp; Шаблон</th>
+                <th>Архетип</th>
+                <th>Вектор</th>
+                <th>Название курса</th>
+                <th>Статус</th>
+                <th>Тариф</th>
+                <th>Триггер боли (Pain Radar)</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody id="coursesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RENDER API & PAIN RADAR MONITOR -->
+    <section id="panel-render" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">🔗 Подключение к Render Backend</div>
+          <div class="field">
+            <label for="apiBaseInput">Base URL сервиса на Render</label>
+            <input id="apiBaseInput" class="input" value="https://alya-archetype-bot.onrender.com" />
+          </div>
+          <div class="field">
+            <label for="apiAdminKey">Admin API Key (хранится только в вашем браузере)</label>
+            <input id="apiAdminKey" class="input" type="password" placeholder="Опционально — для будущих /admin/users эндпоинтов" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <button class="btn btn-gold" onclick="ADMIN.pingRender()">🩺 Проверить Render /health</button>
+            <button class="btn" onclick="ADMIN.saveApiSettings()">Сохранить URL</button>
+          </div>
+          <div style="font-size:0.84rem; color:var(--text-dim); margin-bottom:10px;">
+            Зафиксированные эндпоинты в live OpenAPI (<code>alya-archetype-bot.onrender.com</code>):
+          </div>
+          <ul style="list-style:none; font-size:0.82rem; font-family:var(--font-mono); display:flex; flex-direction:column; gap:6px;">
+            <li>• GET /health · GET /questions (48 вопросов)</li>
+            <li>• GET /archetypes · GET /archetypes/{id}</li>
+            <li>• POST /score · GET /results/{result_id}</li>
+            <li>• POST /telegram/webhook · GET /content/results.json</li>
+          </ul>
+          <pre id="renderProbeOutput" class="code-box" style="margin-top:12px;">Нажмите «Проверить Render /health» для live-теста из браузера...</pre>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">🧭 Схема шаблона репо (<code>content/courses.json</code>) &amp; Deep-Link бота</div>
+          <p style="font-size:0.86rem; color:var(--text-dim); margin-bottom:12px;">
+            Каждый из 36 курсов имеет единый контракт ID <code>&lt;archetype&gt;_&lt;vector&gt;</code>, совместимый с движком <code>archetype_engine/scorer.py</code>, Pain Radar матрицей 12×3 и callback-командами <code>@AlbertaAlfaVer1Bot</code>.
+          </p>
+          <pre class="code-box">{
+  "course_id": "innocent_speech",
+  "number": 2,
+  "archetype_id": "innocent",
+  "archetype_name": "Невинная",
+  "vector": "speech",
+  "title": "Мягкое «нет»: границы без чувства вины",
+  "status": "LIVE",
+  "tier": "club_50usd",
+  "price_rub": 4900,
+  "price_usd": 50,
+  "pain_trigger": "Извиняющаяся интонация, неспособность отказать",
+  "bot_deep_link": "https://t.me/AlbertaAlfaVer1Bot?start=course_innocent_speech",
+  "repo_template": "templates/courses/innocent_speech.md"
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: MANAGE USER COURSE GRANTS / VIEW COURSE TEMPLATE -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) ADMIN.closeModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <h3 id="modalTitle" style="font-family:var(--font-serif); font-size:1.6rem;">Управление доступами</h3>
+        <button class="btn btn-sm" onclick="ADMIN.closeModal()">✕ Закрыть</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Готово</div>
+
+<script>
+const ARCHETYPES = [
+  { id: 'innocent', name: 'Невинная', palette: ['#FFFFFF', '#F6E9E1', '#BFD8E6'] },
+  { id: 'sage', name: 'Мудрец', palette: ['#2F3E4E', '#8A9BA8', '#E8E4DC'] },
+  { id: 'explorer', name: 'Искательница', palette: ['#6B7F4B', '#C9A66B', '#3E5C76'] },
+  { id: 'rebel', name: 'Бунтарка', palette: ['#1A1A1A', '#B3001B', '#8C8C8C'] },
+  { id: 'magician', name: 'Маг', palette: ['#3B1F5C', '#9B7EDE', '#D4AF37'] },
+  { id: 'hero', name: 'Героиня', palette: ['#0D2C54', '#C1121F', '#F2F2F2'] },
+  { id: 'lover', name: 'Любовница', palette: ['#7A0C2E', '#E8A0A8', '#C8A27C'] },
+  { id: 'jester', name: 'Шутница', palette: ['#FFC93C', '#FF6F59', '#43AA8B'] },
+  { id: 'everywoman', name: 'Славная малая', palette: ['#5C7A99', '#D9CAB3', '#8C6E54'] },
+  { id: 'caregiver', name: 'Заботливая', palette: ['#A3B18A', '#F1E3D3', '#B5838D'] },
+  { id: 'creator', name: 'Творец', palette: ['#E07A5F', '#3D405B', '#F2CC8F'] },
+  { id: 'ruler', name: 'Правительница', palette: ['#111111', '#C9B037', '#5E1916'] }
+];
+
+const COURSES_36 = [
+  { n: 1, id: 'innocent_identity', arch: 'innocent', archRu: 'Невинная', vec: 'identity', title: 'Взрослая опора: выход из позиции «хорошей девочки»', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Страх конфликтов и ожидание спасения извне' },
+  { n: 2, id: 'innocent_speech', arch: 'innocent', archRu: 'Невинная', vec: 'speech', title: 'Мягкое «нет»: границы без чувства вины', status: 'LIVE', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Извиняющаяся интонация, неспособность отказать' },
+  { n: 3, id: 'innocent_style', arch: 'innocent', archRu: 'Невинная', vec: 'style', title: 'Светлая структура: гардероб зрелой женственности', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Инфантильный образ, обесценивание статуса' },
+  { n: 4, id: 'sage_identity', arch: 'sage', archRu: 'Мудрец', vec: 'identity', title: 'Достаточность знаний: от анализа к чувствам и действиям', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Перфекционизм, «синдром самозванца», отрыв от тела' },
+  { n: 5, id: 'sage_speech', arch: 'sage', archRu: 'Мудрец', vec: 'speech', title: 'Тёплая экспертиза: речь, которой доверяют', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Сухой академизм, эмоциональная закрытость' },
+  { n: 6, id: 'sage_style', arch: 'sage', archRu: 'Мудрец', vec: 'style', title: 'Видимая экспертность: образ и личный бренд', status: 'LIVE', tier: 'vip_2500usd', price: '$2,500 / 150k ₽', pain: 'Невидимость на рынке, заниженный чек' },
+  { n: 7, id: 'explorer_identity', arch: 'explorer', archRu: 'Искательница', vec: 'identity', title: 'Корни и крылья: найти себя, не убегая', status: 'LIVE', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Бегство от рутины и страх укоренения' },
+  { n: 8, id: 'explorer_speech', arch: 'explorer', archRu: 'Искательница', vec: 'speech', title: 'Договор о свободе: переговоры без разрыва отношений', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Молчаливый уход вместо прямого диалога' },
+  { n: 9, id: 'explorer_style', arch: 'explorer', archRu: 'Искательница', vec: 'style', title: 'Эстетика пути: живой стиль динамичной женщины', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Потеря выразительности в функциональной одежде' },
+  { n: 10, id: 'rebel_identity', arch: 'rebel', archRu: 'Бунтарка', vec: 'identity', title: 'Миссия вместо протеста: энергия созидания', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Бунт ради бунта, саморазрушение и выгорание' },
+  { n: 11, id: 'rebel_speech', arch: 'rebel', archRu: 'Бунтарка', vec: 'speech', title: 'Сильный голос: честность, которую слышат', status: 'LIVE', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Резкость, вызывающая защитную реакцию людей' },
+  { n: 12, id: 'rebel_style', arch: 'rebel', archRu: 'Бунтарка', vec: 'style', title: 'Осознанный контраст: смелый визуальный код', status: 'NEW', tier: 'vip_2500usd', price: '$2,500 / 150k ₽', pain: 'Агрессивный или хаотичный стиль в бренде' },
+  { n: 13, id: 'magician_identity', arch: 'magician', archRu: 'Маг', vec: 'identity', title: 'Заземление видения: от интуиции к реальным результатам', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Потеря связи с бытом и иллюзорный контроль' },
+  { n: 14, id: 'magician_speech', arch: 'magician', archRu: 'Маг', vec: 'speech', title: 'Ясная глубина: как вдохновлять без тумана и загадок', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Сложные метафоры, непонятные аудитории' },
+  { n: 15, id: 'magician_style', arch: 'magician', archRu: 'Маг', vec: 'style', title: 'Образ перемен: позиционирование для тех, кто меняет других', status: 'LIVE', tier: 'vip_2500usd', price: '$2,500 / 150k ₽', pain: 'Страх проявить свою трансформационную силу' },
+  { n: 16, id: 'hero_identity', arch: 'hero', archRu: 'Героиня', vec: 'identity', title: 'Сила без борьбы: кто я, когда не нужно доказывать', status: 'LIVE', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Хроническое выгорание и «я всё сама»' },
+  { n: 17, id: 'hero_speech', arch: 'hero', archRu: 'Героиня', vec: 'speech', title: 'Уязвимость сильной: голос, принимающий поддержку', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Командный тон, неумение просить о помощи' },
+  { n: 18, id: 'hero_style', arch: 'hero', archRu: 'Героиня', vec: 'style', title: 'Мягкая броня: возвращение женственности в образ силы', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Жёсткий деловой панцирь без права на отдых' },
+  { n: 19, id: 'lover_identity', arch: 'lover', archRu: 'Любовница', vec: 'identity', title: 'Любовь к себе: близость, которая начинается с меня', status: 'LIVE', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Растворение в партнёре и зависимость от одобрения' },
+  { n: 20, id: 'lover_speech', arch: 'lover', archRu: 'Любовница', vec: 'speech', title: 'Бархатные границы: говорить о желаниях без страха отвержения', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Замалчивание обид ради сохранения близости' },
+  { n: 21, id: 'lover_style', arch: 'lover', archRu: 'Любовница', vec: 'style', title: 'Чувственная элегантность: эстетика для себя, а не для оценки', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Одежда как способ заслужить чужое внимание' },
+  { n: 22, id: 'jester_identity', arch: 'jester', archRu: 'Шутница', vec: 'identity', title: 'Глубина за улыбкой: право на любые чувства без маски', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Прятать боль за юмором и бояться серьёзности' },
+  { n: 23, id: 'jester_speech', arch: 'jester', archRu: 'Шутница', vec: 'speech', title: 'Лёгкость и вес: как говорить, чтобы тебя воспринимали всерьёз', status: 'LIVE', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Обесценивание собственных слов шутками' },
+  { n: 24, id: 'jester_style', arch: 'jester', archRu: 'Шутница', vec: 'style', title: 'Игривый статус: баланс живости и авторитета', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Перекос в несерьёзность, мешающий высокому чеку' },
+  { n: 25, id: 'everywoman_identity', arch: 'everywoman', archRu: 'Славная малая', vec: 'identity', title: 'Право отличаться: своя среди своих без растворения', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Страх выделиться и потерять принадлежность' },
+  { n: 26, id: 'everywoman_speech', arch: 'everywoman', archRu: 'Славная малая', vec: 'speech', title: 'Голос без смущения: уверенная самопрезентация', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Принижение своих достижений в разговоре' },
+  { n: 27, id: 'everywoman_style', arch: 'everywoman', archRu: 'Славная малая', vec: 'style', title: 'Заметная своя: стиль, в котором ты видна', status: 'LIVE', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Привычка прятаться в нейтральных «удобных» вещах' },
+  { n: 28, id: 'caregiver_identity', arch: 'caregiver', archRu: 'Заботливая', vec: 'identity', title: 'Забота о себе: кто я, кроме той, что помогает', status: 'LIVE', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Спасательство, жертвенность, истощение ресурса' },
+  { n: 29, id: 'caregiver_speech', arch: 'caregiver', archRu: 'Заботливая', vec: 'speech', title: 'Экологичный отказ: как перестать быть удобной', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Чувство вины при просьбах и отказах' },
+  { n: 30, id: 'caregiver_style', arch: 'caregiver', archRu: 'Заботливая', vec: 'style', title: 'Уют для себя: выход из «функционального» гардероба', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Игнорирование собственной красоты ради комфорта семьи' },
+  { n: 31, id: 'creator_identity', arch: 'creator', archRu: 'Творец', vec: 'identity', title: 'Анти-перфекционизм: регулярное творчество без блока', status: 'NEW', tier: 'tripwire_490', price: '$5 / 490 ₽', pain: 'Паралич от высокой планки, проекты «в столе»' },
+  { n: 32, id: 'creator_speech', arch: 'creator', archRu: 'Творец', vec: 'speech', title: 'Голос автора: как называть цену творчества без извинений', status: 'NEW', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Обесценивание своего продукта при продаже' },
+  { n: 33, id: 'creator_style', arch: 'creator', archRu: 'Творец', vec: 'style', title: 'Авторский образ: личный бренд творческой женщины', status: 'LIVE', tier: 'vip_2500usd', price: '$2,500 / 150k ₽', pain: 'Неузнаваемость и разрозненный визуальный код' },
+  { n: 34, id: 'ruler_identity', arch: 'ruler', archRu: 'Правительница', vec: 'identity', title: 'Опора на доверие: выход из гиперконтроля', status: 'NEW', tier: 'vip_2500usd', price: '$2,500 / 150k ₽', pain: 'Бессонница, страх хаоса, невозможность делегировать' },
+  { n: 35, id: 'ruler_speech', arch: 'ruler', archRu: 'Правительница', vec: 'speech', title: 'Лидерство без давления: голос, который ведёт', status: 'LIVE', tier: 'club_50usd', price: '$50 / 4,900 ₽', pain: 'Директивность и сопротивление команды/семьи' },
+  { n: 36, id: 'ruler_style', arch: 'ruler', archRu: 'Правительница', vec: 'style', title: 'Статус с теплом: безупречный стиль без холодной дистанции', status: 'NEW', tier: 'vip_2500usd', price: '$2,500 / 150k ₽', pain: 'Железный имидж, вызывающий отчуждение' }
+];
+
+const SEED_USERS = [
+  {
+    uid: 'u_alberta_test',
+    name: 'Альберта Ширани (Тест Эксперта)',
+    tg_id: 'alberta_owner',
+    username: '@aliashirani',
+    arch: 'magician',
+    vector: 'style',
+    plan: 'vip_2500usd',
+    result_id: 'demo-magician-style',
+    contact: 'Основательница · тест полной матрицы 36 курсов',
+    courses: COURSES_36.map(c => c.id),
+    updated_at: '2026-11-26'
+  },
+  {
+    uid: 'u_mshlomon_dev',
+    name: 'Shlomo (@MShlomoN)',
+    tg_id: '386965305',
+    username: '@MShlomoN',
+    arch: 'ruler',
+    vector: 'speech',
+    plan: 'vip_2500usd',
+    result_id: 'qa-alya-render-01',
+    contact: 'Технический лидер @AlbertaAlfaVer1Bot',
+    courses: ['ruler_speech', 'magician_style', 'sage_style', 'creator_style'],
+    updated_at: '2026-11-26'
+  },
+  {
+    uid: 'u_sample_lead',
+    name: 'Елена М. (Входящий тест)',
+    tg_id: '740112908',
+    username: '@elena_opora',
+    arch: 'caregiver',
+    vector: 'identity',
+    plan: 'tripwire_490',
+    result_id: 'res-caregiver-490',
+    contact: 'Instagram Reels → Трипваер 490 ₽',
+    courses: ['caregiver_identity', 'innocent_speech'],
+    updated_at: '2026-11-26'
+  }
+];
+
+class AlbertaAdminApp {
+  constructor() {
+    this.storageUsersKey = 'alberta_admin_bot_users_v1';
+    this.storageAuthKey = 'alberta_admin_session_v1';
+    this.storageApiKey = 'alberta_admin_api_cfg_v1';
+    this.users = this.loadUsers();
+    this.apiCfg = this.loadApiCfg();
+    this.init();
+  }
+
+  loadUsers() {
+    try {
+      const raw = localStorage.getItem(this.storageUsersKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    localStorage.setItem(this.storageUsersKey, JSON.stringify(SEED_USERS));
+    return JSON.parse(JSON.stringify(SEED_USERS));
+  }
+
+  saveUsers() {
+    localStorage.setItem(this.storageUsersKey, JSON.stringify(this.users));
+    this.updateKpis();
+  }
+
+  loadApiCfg() {
+    try {
+      const raw = localStorage.getItem(this.storageApiKey);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { baseUrl: 'https://alya-archetype-bot.onrender.com', adminKey: '' };
+  }
+
+  init() {
+    this.checkAuth();
+    this.populateArchetypeSelects();
+    document.getElementById('apiBaseInput').value = this.apiCfg.baseUrl || 'https://alya-archetype-bot.onrender.com';
+    document.getElementById('apiAdminKey').value = this.apiCfg.adminKey || '';
+    this.renderUsers();
+    this.renderCourses();
+    this.updateKpis();
+    this.pingRender(true);
+  }
+
+  checkAuth() {
+    const gate = document.getElementById('authGate');
+    const urlP = new URLSearchParams(window.location.search);
+    if (urlP.get('guest') === '1' || localStorage.getItem(this.storageAuthKey) || localStorage.getItem('alberta_hub_user')) {
+      gate.classList.add('hidden');
+    }
+  }
+
+  login(e) {
+    e.preventDefault();
+    const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+    const p = (document.getElementById('loginPass').value || '').trim();
+    const err = document.getElementById('loginError');
+    const valid =
+      (u === 'aliashirani' && ['Alberta2026!', 'alberta2026', 'alberta'].includes(p)) ||
+      (['admin', 'mshlomon', '@mshlomon'].includes(u) && ['global2026', 'alberta2026'].includes(p));
+    if (!valid) {
+      err.textContent = 'Неверный логин или пароль (используйте учетные данные Alberta Hub или Демо-просмотр).';
+      err.style.display = 'block';
+      return;
+    }
+    localStorage.setItem(this.storageAuthKey, JSON.stringify({ user: u, ts: Date.now() }));
+    document.getElementById('authGate').classList.add('hidden');
+    this.toast(`Добро пожаловать, ${u}`);
+  }
+
+  loginGuest() {
+    localStorage.setItem(this.storageAuthKey, JSON.stringify({ user: 'guest', ts: Date.now() }));
+    document.getElementById('authGate').classList.add('hidden');
+    this.toast('Открыт гостевой режим админки');
+  }
+
+  logout() {
+    localStorage.removeItem(this.storageAuthKey);
+    document.getElementById('authGate').classList.remove('hidden');
+  }
+
+  toggleTheme() {
+    document.documentElement.classList.toggle('light-theme');
+  }
+
+  switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${name}`));
+  }
+
+  populateArchetypeSelects() {
+    const uArch = document.getElementById('uArch');
+    const cArch = document.getElementById('courseFilterArch');
+    ARCHETYPES.forEach(a => {
+      uArch.innerHTML += `<option value="${a.id}">${a.name} (${a.id})</option>`;
+      cArch.innerHTML += `<option value="${a.id}">${a.name} (${a.id})</option>`;
+    });
+  }
+
+  updateKpis() {
+    document.getElementById('kpiUsers').textContent = this.users.length;
+    const paid = this.users.filter(u => u.plan !== 'lead' || (u.courses && u.courses.length > 0)).length;
+    document.getElementById('kpiPaid').textContent = paid;
+    const grants = this.users.reduce((acc, u) => acc + ((u.courses || []).length), 0);
+    document.getElementById('kpiGrants').textContent = grants;
+  }
+
+  getPlanLabel(plan) {
+    return {
+      lead: '<span class="badge b-lead">Лид</span>',
+      tripwire_490: '<span class="badge b-new">Tripwire 490 ₽</span>',
+      club_50usd: '<span class="badge b-live">Клуб $50</span>',
+      vip_2500usd: '<span class="badge b-vip">VIP $2,500</span>'
+    }[plan] || '<span class="badge b-lead">Лид</span>';
+  }
+
+  esc(s) {
+    return String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  renderUsers() {
+    const q = (document.getElementById('userSearch').value || '').trim().toLowerCase();
+    const fp = document.getElementById('userFilterPlan').value;
+    const filtered = this.users.filter(u => {
+      const textMatch = !q || [u.name, u.tg_id, u.username, u.arch, u.result_id, u.contact].some(v => String(v || '').toLowerCase().includes(q));
+      let planMatch = true;
+      if (fp === 'paid') planMatch = u.plan !== 'lead' || (u.courses && u.courses.length > 0);
+      else if (fp !== 'all') planMatch = u.plan === fp;
+      return textMatch && planMatch;
+    });
+    document.getElementById('usersShownCount').textContent = `${filtered.length} из ${this.users.length}`;
+    const box = document.getElementById('usersList');
+    if (!filtered.length) {
+      box.innerHTML = '<div style="color:var(--text-dim); padding:16px 0;">Пользователи по фильтру не найдены. Добавьте первого слева.</div>';
+      return;
+    }
+    box.innerHTML = filtered.map(u => {
+      const archObj = ARCHETYPES.find(a => a.id === u.arch) || { name: u.arch };
+      const cList = (u.courses || []).slice(0, 6).map(cid => {
+        const co = COURSES_36.find(x => x.id === cid);
+        return `<span class="c-pill">${co ? `#${co.n} ${this.esc(co.title)}` : this.esc(cid)}</span>`;
+      }).join('');
+      const moreCount = (u.courses || []).length > 6 ? `<span class="c-pill">+ ещё ${u.courses.length - 6}</span>` : '';
+      return `
+        <div class="user-item">
+          <div class="user-head">
+            <div>
+              <div style="font-weight:700; font-size:1rem;">${this.esc(u.name)} ${this.getPlanLabel(u.plan)}</div>
+              <div class="user-meta">TG ID: ${this.esc(u.tg_id)} · ${this.esc(u.username || '—')} · Архетип: ${this.esc(archObj.name)} (${this.esc(u.vector)}) · Результат: ${this.esc(u.result_id || '—')}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-green btn-sm" onclick="ADMIN.openGrantsModal('${this.esc(u.uid)}')">🔓 Доступы (${(u.courses || []).length}/36)</button>
+              <button class="btn btn-sm" onclick="ADMIN.editUser('${this.esc(u.uid)}')">✏️</button>
+              <button class="btn btn-red btn-sm" onclick="ADMIN.deleteUser('${this.esc(u.uid)}')">🗑</button>
+            </div>
+          </div>
+          ${u.contact ? `<div style="font-size:0.82rem; color:var(--text-dim);">${this.esc(u.contact)}</div>` : ''}
+          <div class="course-pills">${cList || '<span style="font-size:0.78rem; color:var(--text-dim);">Доступы к платным курсам еще не выданы</span>'}${moreCount}</div>
+        </div>`;
+    }).join('');
+  }
+
+  saveUser(e) {
+    e.preventDefault();
+    const eid = document.getElementById('editUserId').value;
+    const data = {
+      uid: eid || `u_${Date.now()}`,
+      name: document.getElementById('uName').value.trim(),
+      tg_id: document.getElementById('uTgId').value.trim(),
+      username: document.getElementById('uUsername').value.trim(),
+      arch: document.getElementById('uArch').value,
+      vector: document.getElementById('uVector').value,
+      plan: document.getElementById('uPlan').value,
+      result_id: document.getElementById('uResultId').value.trim(),
+      contact: document.getElementById('uContact').value.trim(),
+      updated_at: new Date().toISOString().slice(0, 10)
+    };
+    const idx = this.users.findIndex(u => u.uid === eid);
+    if (idx >= 0) {
+      data.courses = this.users[idx].courses || [];
+      this.users[idx] = data;
+      this.toast('Карточка пользователя обновлена');
+    } else {
+      data.courses = [];
+      this.users.unshift(data);
+      this.toast('Пользователь добавлен в реестр');
+    }
+    this.saveUsers();
+    this.renderUsers();
+    this.resetForm();
+  }
+
+  editUser(uid) {
+    const u = this.users.find(x => x.uid === uid);
+    if (!u) return;
+    document.getElementById('editUserId').value = u.uid;
+    document.getElementById('uName').value = u.name || '';
+    document.getElementById('uTgId').value = u.tg_id || '';
+    document.getElementById('uUsername').value = u.username || '';
+    document.getElementById('uArch').value = u.arch || 'innocent';
+    document.getElementById('uVector').value = u.vector || 'identity';
+    document.getElementById('uPlan').value = u.plan || 'lead';
+    document.getElementById('uResultId').value = u.result_id || '';
+    document.getElementById('uContact').value = u.contact || '';
+    document.getElementById('formHeading').textContent = '✏️ Редактировать пользователя';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  resetForm() {
+    document.getElementById('editUserId').value = '';
+    document.getElementById('uName').value = '';
+    document.getElementById('uTgId').value = '';
+    document.getElementById('uUsername').value = '';
+    document.getElementById('uResultId').value = '';
+    document.getElementById('uContact').value = '';
+    document.getElementById('formHeading').textContent = '➕ Добавить пользователя бота';
+  }
+
+  deleteUser(uid) {
+    this.users = this.users.filter(u => u.uid !== uid);
+    this.saveUsers();
+    this.renderUsers();
+    this.toast('Пользователь удалён');
+  }
+
+  openGrantsModal(uid) {
+    const u = this.users.find(x => x.uid === uid);
+    if (!u) return;
+    const active = new Set(u.courses || []);
+    document.getElementById('modalTitle').textContent = `🔓 Доступы к курсам: ${u.name}`;
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="btn btn-gold btn-sm" onclick="ADMIN.batchGrant('${this.esc(uid)}', 'live12')">✅ Все 12 [LIVE]</button>
+        <button class="btn btn-sm" onclick="ADMIN.batchGrant('${this.esc(uid)}', 'all36')">👑 Все 36 VIP</button>
+        <button class="btn btn-sm" onclick="ADMIN.batchGrant('${this.esc(uid)}', 'vec_identity')">Вектор Личность (12)</button>
+        <button class="btn btn-sm" onclick="ADMIN.batchGrant('${this.esc(uid)}', 'vec_speech')">Вектор Речь (12)</button>
+        <button class="btn btn-sm" onclick="ADMIN.batchGrant('${this.esc(uid)}', 'vec_style')">Вектор Стиль (12)</button>
+        <button class="btn btn-red btn-sm" onclick="ADMIN.batchGrant('${this.esc(uid)}', 'clear')">Очистить все</button>
+      </div>
+      <div class="grants-grid" id="grantsGridModal">
+        ${COURSES_36.map(c => {
+          const isOn = active.has(c.id);
+          return `
+            <label class="grant-check ${isOn ? 'checked' : ''}">
+              <input type="checkbox" ${isOn ? 'checked' : ''} onchange="ADMIN.toggleCourseGrant('${this.esc(uid)}', '${c.id}', this.checked, this.parentElement)" />
+              <div>
+                <div><b>#${String(c.n).padStart(2, '0')} ${this.esc(c.archRu)}</b> <span style="font-family:var(--font-mono); color:var(--text-dim);">(${c.vec})</span></div>
+                <div style="color:var(--text-dim); margin-top:2px;">${this.esc(c.title)}</div>
+              </div>
+            </label>`;
+        }).join('')}
+      </div>`;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  toggleCourseGrant(uid, cid, checked, labelEl) {
+    const u = this.users.find(x => x.uid === uid);
+    if (!u) return;
+    const set = new Set(u.courses || []);
+    if (checked) set.add(cid); else set.delete(cid);
+    u.courses = Array.from(set);
+    if (labelEl) labelEl.classList.toggle('checked', checked);
+    this.saveUsers();
+    this.renderUsers();
+  }
+
+  batchGrant(uid, mode) {
+    const u = this.users.find(x => x.uid === uid);
+    if (!u) return;
+    if (mode === 'clear') u.courses = [];
+    else if (mode === 'all36') u.courses = COURSES_36.map(c => c.id);
+    else if (mode === 'live12') u.courses = COURSES_36.filter(c => c.status === 'LIVE').map(c => c.id);
+    else if (mode.startsWith('vec_')) {
+      const vec = mode.replace('vec_', '');
+      const set = new Set(u.courses || []);
+      COURSES_36.filter(c => c.vec === vec).forEach(c => set.add(c.id));
+      u.courses = Array.from(set);
+    }
+    this.saveUsers();
+    this.renderUsers();
+    this.openGrantsModal(uid);
+    this.toast('Доступы обновлены');
+  }
+
+  renderCourses() {
+    const q = (document.getElementById('courseSearch').value || '').trim().toLowerCase();
+    const fa = document.getElementById('courseFilterArch').value;
+    const fv = document.getElementById('courseFilterVec').value;
+    const fs = document.getElementById('courseFilterStatus').value;
+    const list = COURSES_36.filter(c => {
+      if (fa !== 'all' && c.arch !== fa) return false;
+      if (fv !== 'all' && c.vec !== fv) return false;
+      if (fs !== 'all' && c.status !== fs) return false;
+      if (q && ![c.id, c.archRu, c.title, c.pain, String(c.n)].some(v => v.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    const tbody = document.getElementById('coursesTbody');
+    tbody.innerHTML = list.map(c => `
+      <tr>
+        <td style="font-family:var(--font-mono); font-weight:700;">#${String(c.n).padStart(2, '0')}</td>
+        <td style="font-family:var(--font-mono); font-size:0.78rem;"><code>${c.id}</code></td>
+        <td>${this.esc(c.archRu)}</td>
+        <td style="font-family:var(--font-mono);">${c.vec}</td>
+        <td><b>${this.esc(c.title)}</b></td>
+        <td>${c.status === 'LIVE' ? '<span class="badge b-live">[LIVE]</span>' : '<span class="badge b-new">[TEMPLATE]</span>'}</td>
+        <td style="font-family:var(--font-mono); font-size:0.78rem;">${this.esc(c.price)}</td>
+        <td style="color:var(--text-dim);">${this.esc(c.pain)}</td>
+        <td><button class="btn btn-sm" onclick="ADMIN.openCourseTemplate('${c.id}')">📄 Шаблон</button></td>
+      </tr>
+    `).join('');
+  }
+
+  openCourseTemplate(cid) {
+    const c = COURSES_36.find(x => x.id === cid);
+    if (!c) return;
+    const tpl = {
+      course_id: c.id,
+      number: c.n,
+      archetype_id: c.arch,
+      archetype_name: c.archRu,
+      vector: c.vec,
+      title: c.title,
+      status: c.status,
+      tier: c.tier,
+      price_display: c.price,
+      primary_pain_trigger: c.pain,
+      repo_template_path: `content/courses/${c.id}.json`,
+      bot_callback: `unlock_${c.id}`,
+      bot_deep_link: `https://t.me/AlbertaAlfaVer1Bot?start=course_${c.id}`,
+      lessons_template: [
+        '1. Диагностика триггера и разбор теневого сценария',
+        '2. Аудио-практика внутренней опоры (12 мин)',
+        '3. Поведенческое задание и чек-лист внедрения'
+      ]
+    };
+    document.getElementById('modalTitle').textContent = `Курс #${String(c.n).padStart(2, '0')} · ${c.title}`;
+    document.getElementById('modalBody').innerHTML = `
+      <p style="font-size:0.86rem; color:var(--text-dim); margin-bottom:10px;">
+        Готовый JSON-шаблон для репозитория <code>bmwecker/alya-archetype-platform</code> и авто-выдачи в <code>@AlbertaAlfaVer1Bot</code>:
+      </p>
+      <pre class="code-box" id="tplPre">${this.esc(JSON.stringify(tpl, null, 2))}</pre>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" onclick="ADMIN.copyFromEl('tplPre')">📋 Копировать шаблон JSON</button>
+      </div>`;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  copyFromEl(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    navigator.clipboard.writeText(el.textContent).then(() => this.toast('Скопировано в буфер'));
+  }
+
+  copyAllCoursesJson() {
+    navigator.clipboard.writeText(JSON.stringify({ version: '1.0', matrix: '12x3', count: COURSES_36.length, courses: COURSES_36 }, null, 2))
+      .then(() => this.toast('Полный JSON 36 курсов скопирован'));
+  }
+
+  downloadAllCoursesJson() {
+    const blob = new Blob([JSON.stringify({ version: '1.0', matrix: '12x3', count: COURSES_36.length, courses: COURSES_36 }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'alberta_courses_36_catalog.json';
+    a.click();
+  }
+
+  exportState() {
+    const payload = { exported_at: new Date().toISOString(), bot: '@AlbertaAlfaVer1Bot', users: this.users };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `alberta_bot_users_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    this.toast('Экспорт JSON выполнен');
+  }
+
+  importState(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        const list = Array.isArray(data) ? data : data.users;
+        if (!Array.isArray(list)) throw new Error('Неверный формат JSON');
+        this.users = list;
+        this.saveUsers();
+        this.renderUsers();
+        this.toast(`Импортировано пользователей: ${list.length}`);
+      } catch (err) {
+        this.toast(`Ошибка импорта: ${err.message}`);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  saveApiSettings() {
+    this.apiCfg = {
+      baseUrl: (document.getElementById('apiBaseInput').value || 'https://alya-archetype-bot.onrender.com').replace(/\/+$/, ''),
+      adminKey: document.getElementById('apiAdminKey').value.trim()
+    };
+    localStorage.setItem(this.storageApiKey, JSON.stringify(this.apiCfg));
+    this.toast('Настройки Render API сохранены');
+  }
+
+  async pingRender(silent = false) {
+    const base = (this.apiCfg.baseUrl || 'https://alya-archetype-bot.onrender.com').replace(/\/+$/, '');
+    const dot = document.getElementById('renderDot');
+    const txt = document.getElementById('renderStatusText');
+    const out = document.getElementById('renderProbeOutput');
+    const t0 = performance.now();
+    try {
+      const resp = await fetch(`${base}/health`, { method: 'GET', mode: 'cors' });
+      const ms = Math.round(performance.now() - t0);
+      const json = await resp.json();
+      dot.className = 'dot ok';
+      txt.textContent = `Render: OK (${ms}ms)`;
+      if (out) out.textContent = `HTTP ${resp.status} (${ms} ms):\n${JSON.stringify(json, null, 2)}`;
+      if (!silent) this.toast('Render сервис отвечает (HTTP 200)');
+    } catch (corsErr) {
+      // Fallback opaque no-cors reachability probe when Render does not emit Access-Control-Allow-Origin: *
+      try {
+        await fetch(`${base}/health`, { method: 'GET', mode: 'no-cors' });
+        const ms = Math.round(performance.now() - t0);
+        dot.className = 'dot ok';
+        txt.textContent = `Render: Live (CORS off, ${ms}ms)`;
+        if (out) {
+          out.textContent =
+            `Сервер доступен (${ms} ms, opaque probe).\n` +
+            `CORS заголовок Access-Control-Allow-Origin на Render пока не включён для домена github.io.\n` +
+            `Прямая ссылка: ${base}/health`;
+        }
+      } catch (netErr) {
+        dot.className = 'dot err';
+        txt.textContent = 'Render: недоступен / спит';
+        if (out) out.textContent = `Ошибка соединения: ${netErr.message}`;
+      }
+    }
+  }
+
+  closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(this._t);
+    this._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+}
+
+window.ADMIN = new AlbertaAdminApp();
+</script>
+</body>
+</html>
