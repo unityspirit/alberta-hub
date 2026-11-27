@@ -74,11 +74,11 @@
     }
     .auth-overlay.hidden { display: none; }
     .auth-box {
-      width: 100%; max-width: 440px;
+      width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 28px 24px;
+      padding: 24px 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
     .auth-title {
@@ -308,9 +308,17 @@
         </div>
         <div class="field">
           <label for="loginPass">Пароль</label>
-          <input id="loginPass" class="input" type="password" placeholder="Пароль хаба" autocomplete="current-password" />
+          <input id="loginPass" class="input" type="password" placeholder="Пароль хаба (или войдите по GitHub PAT ниже)" autocomplete="current-password" />
         </div>
-        <div id="loginError" style="color:var(--red); font-size:0.82rem; margin-bottom:10px; display:none;"></div>
+        <div class="field" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <label for="loginGhPat">GitHub PAT / Ключ доступа (Вариант А, опционально)</label>
+          <input id="loginGhPat" class="input" type="password" placeholder="ghp_... / github_pat_... (хранится только в браузере)" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="loginGhRepo">GitHub Репозиторий для users.json (опционально)</label>
+          <input id="loginGhRepo" class="input" type="text" placeholder="bmwecker/alya-admin или unityspirit/alberta-hub" autocomplete="off" />
+        </div>
+        <div id="loginError" style="color:var(--red); font-size:0.82rem; margin-bottom:10px; display:none; line-height:1.4;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="submit" class="btn btn-gold" style="flex:1;">Войти в админку</button>
           <button type="button" class="btn" onclick="ADMIN.loginGuest()">Демо-просмотр</button>
@@ -910,12 +918,42 @@ class AlbertaAdminApp {
     document.getElementById('ghUsersPathInput').value = this.ghCfg.path || def.path;
     document.getElementById('ghPatInput').value = this.ghCfg.pat || '';
     document.getElementById('ghAutoCommitChk').checked = Boolean(this.ghCfg.autoCommit);
+    const loginPatEl = document.getElementById('loginGhPat');
+    const loginRepoEl = document.getElementById('loginGhRepo');
+    if (loginPatEl && this.ghCfg.pat) loginPatEl.value = this.ghCfg.pat;
+    if (loginRepoEl) loginRepoEl.value = this.ghCfg.repo || def.repo;
     this.renderUsers();
     this.renderCourses();
     this.updateKpis();
     await this.pullCoursesFromRepo();
     await this.pullUsersFromRepo(true);
     this.pingRender(true);
+  }
+
+  applyLoginGhToken() {
+    const loginPat = (document.getElementById('loginGhPat')?.value || '').trim();
+    const loginRepo = (document.getElementById('loginGhRepo')?.value || '').trim();
+    let changed = false;
+    if (loginRepo) {
+      document.getElementById('ghRepoInput').value = loginRepo;
+      const rLow = loginRepo.toLowerCase();
+      if (rLow.includes('/alberta-hub')) {
+        document.getElementById('ghUsersPathInput').value = 'admin/data/users.json';
+      } else if (rLow.includes('/alya-admin')) {
+        document.getElementById('ghUsersPathInput').value = 'data/users.json';
+      }
+      changed = true;
+    }
+    if (loginPat) {
+      document.getElementById('ghPatInput').value = loginPat;
+      changed = true;
+    }
+    if (changed) {
+      this.saveGhSettings(true);
+      if (loginPat && document.getElementById('ghRepoInput').value.trim()) {
+        this.testGhConnection();
+      }
+    }
   }
 
   checkAuth() {
@@ -926,25 +964,69 @@ class AlbertaAdminApp {
     }
   }
 
-  login(e) {
+  async login(e) {
     e.preventDefault();
     const u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
     const p = (document.getElementById('loginPass').value || '').trim();
+    const loginPat = (document.getElementById('loginGhPat')?.value || '').trim();
     const err = document.getElementById('loginError');
-    const valid =
+    err.style.display = 'none';
+    const validCreds =
       (u === 'aliashirani' && ['Alberta2026!', 'alberta2026', 'alberta'].includes(p)) ||
-      (['admin', 'mshlomon', '@mshlomon'].includes(u) && ['global2026', 'alberta2026'].includes(p));
-    if (!valid) {
-      err.textContent = 'Неверный логин или пароль (используйте учетные данные Alberta Hub или Демо-просмотр).';
-      err.style.display = 'block';
+      (['admin', 'mshlomon', '@mshlomon', 'bmwecker'].includes(u) && ['global2026', 'alberta2026'].includes(p));
+    if (validCreds) {
+      this.applyLoginGhToken();
+      localStorage.setItem(this.storageAuthKey, JSON.stringify({ user: u, ts: Date.now() }));
+      document.getElementById('authGate').classList.add('hidden');
+      this.toast(`Добро пожаловать, ${u}`);
       return;
     }
-    localStorage.setItem(this.storageAuthKey, JSON.stringify({ user: u, ts: Date.now() }));
-    document.getElementById('authGate').classList.add('hidden');
-    this.toast(`Добро пожаловать, ${u}`);
+    if (loginPat && !p) {
+      err.style.color = 'var(--gold)';
+      err.textContent = 'Проверка GitHub PAT через api.github.com/user...';
+      err.style.display = 'block';
+      try {
+        const uResp = await fetch('https://api.github.com/user', { headers: this.ghHeaders(loginPat) });
+        const uJson = await uResp.json().catch(() => ({}));
+        if (!uResp.ok) {
+          err.style.color = 'var(--red)';
+          err.textContent = `❌ GitHub PAT отклонён (HTTP ${uResp.status}: ${uJson.message || 'Bad credentials'}). Если старый ключ попал в публичный Issue раньше — GitHub его отозвал. Вставьте новый PAT или используйте Демо-просмотр.`;
+          return;
+        }
+        const ghLogin = String(uJson.login || '').toLowerCase();
+        const targetRepo = (document.getElementById('loginGhRepo')?.value || this.ghCfg.repo || '').trim();
+        let repoPushOk = ['bmwecker', 'unityspirit', 'aliashirani'].includes(ghLogin);
+        if (!repoPushOk && targetRepo) {
+          const rResp = await fetch(`https://api.github.com/repos/${targetRepo}`, { headers: this.ghHeaders(loginPat) });
+          if (rResp.ok) {
+            const rJson = await rResp.json().catch(() => ({}));
+            repoPushOk = Boolean(rJson.permissions && (rJson.permissions.push || rJson.permissions.admin));
+          }
+        }
+        if (!repoPushOk) {
+          err.style.color = 'var(--red)';
+          err.textContent = `Токен @${uJson.login} валиден, но нет прав записи в ${targetRepo || 'целевой репозиторий'}. Введите пароль хаба или токен владельца (@bmwecker / @unityspirit).`;
+          return;
+        }
+        this.applyLoginGhToken();
+        localStorage.setItem(this.storageAuthKey, JSON.stringify({ user: u || ghLogin, gh: ghLogin, ts: Date.now() }));
+        err.style.display = 'none';
+        document.getElementById('authGate').classList.add('hidden');
+        this.toast(`Вход выполнен через GitHub PAT (@${uJson.login})`);
+        return;
+      } catch (netErr) {
+        err.style.color = 'var(--red)';
+        err.textContent = `Ошибка проверки PAT: ${netErr.message}`;
+        return;
+      }
+    }
+    err.style.color = 'var(--red)';
+    err.textContent = 'Неверный логин или пароль (введите логин/пароль хаба, валидный GitHub PAT или нажмите Демо-просмотр).';
+    err.style.display = 'block';
   }
 
   loginGuest() {
+    this.applyLoginGhToken();
     localStorage.setItem(this.storageAuthKey, JSON.stringify({ user: 'guest', ts: Date.now() }));
     document.getElementById('authGate').classList.add('hidden');
     this.toast('Открыт гостевой режим админки');
