@@ -1,6 +1,6 @@
 {
   "schema_version": "variant-a-1.0",
-  "bot": "@AlbertaAlfaVer1Bot",
+  "bot": "@Alberta1bot",
   "backend": "https://alya-archetype-bot.onrender.com",
   "storage_mode": "github-json-sync",
   "updated_at": "2026-11-26T19:45:00Z",
@@ -40,7 +40,7 @@
       "vector": "speech",
       "plan": "vip_2500usd",
       "result_id": "qa-alya-render-01",
-      "contact": "Технический лидер @AlbertaAlfaVer1Bot (@bmwecker)",
+      "contact": "Технический лидер @Alberta1bot (@bmwecker)",
       "courses": [
         "ruler_speech",
         "magician_style",

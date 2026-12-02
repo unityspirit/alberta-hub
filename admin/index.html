@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Админ-панель @AlbertaAlfaVer1Bot · 36 курсов &amp; Доступы | Alberta Shirani × Global Spirit Group</title>
+  <title>Админ-панель @Alberta1bot · 36 курсов &amp; Доступы | Alberta Shirani × Global Spirit Group</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
@@ -300,7 +300,7 @@
   <div id="authGate" class="auth-overlay">
     <div class="auth-box">
       <div class="auth-title">Alberta Admin · 36 курсов</div>
-      <p class="auth-sub">Отдельная панель управления пользователями бота <b>@AlbertaAlfaVer1Bot</b>, платными доступами и каталогом матрицы 12×3.</p>
+      <p class="auth-sub">Отдельная панель управления пользователями бота <b>@Alberta1bot</b>, платными доступами и каталогом матрицы 12×3.</p>
       <form id="loginForm" onsubmit="ADMIN.login(event)">
         <div class="field">
           <label for="loginUser">Логин</label>
@@ -334,7 +334,7 @@
         <div class="brand-mark">👑</div>
         <div>
           <div class="brand-title">Alberta <span>Admin</span> &amp; Courses</div>
-          <div class="brand-sub">@AlbertaAlfaVer1Bot · 12×3 Matrix Console</div>
+          <div class="brand-sub">@Alberta1bot · 12×3 Matrix Console</div>
         </div>
       </div>
       <div class="header-actions">
@@ -371,7 +371,7 @@
       <div class="kpi-card">
         <div class="kpi-label">Пользователи в реестре</div>
         <div class="kpi-val" id="kpiUsers">0</div>
-        <div class="kpi-hint">@AlbertaAlfaVer1Bot + Вариант А JSON</div>
+        <div class="kpi-hint">@Alberta1bot + Вариант А JSON</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Платные / VIP клиенты</div>
@@ -582,7 +582,7 @@
         <div class="panel">
           <div class="panel-title">🧭 Схема шаблона репо (<code>content/courses.json</code>) &amp; Deep-Link бота</div>
           <p style="font-size:0.86rem; color:var(--text-dim); margin-bottom:12px;">
-            Каждый из 36 курсов имеет единый контракт ID <code>&lt;archetype&gt;_&lt;vector&gt;</code>, совместимый с движком <code>archetype_engine/scorer.py</code>, Pain Radar матрицей 12×3 и callback-командами <code>@AlbertaAlfaVer1Bot</code>. Живой сервер <code>alya-archetype-bot.onrender.com</code> отдаёт <code>CORS</code> и реальные эндпоинты без прокси.
+            Каждый из 36 курсов имеет единый контракт ID <code>&lt;archetype&gt;_&lt;vector&gt;</code>, совместимый с движком <code>archetype_engine/scorer.py</code>, Pain Radar матрицей 12×3 и callback-командами <code>@Alberta1bot</code>. Живой сервер <code>alya-archetype-bot.onrender.com</code> отдаёт <code>CORS</code> и реальные эндпоинты без прокси.
           </p>
           <pre class="code-box">{
   "course_id": "innocent_speech",
@@ -596,7 +596,7 @@
   "price_rub": 4900,
   "price_usd": 50,
   "pain_trigger": "Извиняющаяся интонация, неспособность отказать",
-  "bot_deep_link": "https://t.me/AlbertaAlfaVer1Bot?start=course_innocent_speech",
+  "bot_deep_link": "https://t.me/Alberta1bot?start=course_innocent_speech",
   "repo_template": "templates/courses/innocent_speech.md"
 }</pre>
           <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
@@ -748,7 +748,7 @@ const SEED_USERS = [
     vector: 'speech',
     plan: 'vip_2500usd',
     result_id: 'qa-alya-render-01',
-    contact: 'Технический лидер @AlbertaAlfaVer1Bot',
+    contact: 'Технический лидер @Alberta1bot',
     courses: ['ruler_speech', 'magician_style', 'sage_style', 'creator_style'],
     updated_at: '2026-11-26'
   },
@@ -1287,7 +1287,7 @@ class AlbertaAdminApp {
       primary_pain_trigger: c.pain,
       repo_template_path: `content/courses/${c.id}.json`,
       bot_callback: `unlock_${c.id}`,
-      bot_deep_link: `https://t.me/AlbertaAlfaVer1Bot?start=course_${c.id}`,
+      bot_deep_link: `https://t.me/Alberta1bot?start=course_${c.id}`,
       lessons_template: [
         '1. Диагностика триггера и разбор теневого сценария',
         '2. Аудио-практика внутренней опоры (12 мин)',
@@ -1297,7 +1297,7 @@ class AlbertaAdminApp {
     document.getElementById('modalTitle').textContent = `Курс #${String(c.n).padStart(2, '0')} · ${c.title}`;
     document.getElementById('modalBody').innerHTML = `
       <p style="font-size:0.86rem; color:var(--text-dim); margin-bottom:10px;">
-        Готовый JSON-шаблон для репозитория <code>bmwecker/alya-archetype-platform</code> и авто-выдачи в <code>@AlbertaAlfaVer1Bot</code>:
+        Готовый JSON-шаблон для репозитория <code>bmwecker/alya-archetype-platform</code> и авто-выдачи в <code>@Alberta1bot</code>:
       </p>
       <pre class="code-box" id="tplPre">${this.esc(JSON.stringify(tpl, null, 2))}</pre>
       <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
@@ -1326,7 +1326,7 @@ class AlbertaAdminApp {
   }
 
   exportState() {
-    const payload = { exported_at: new Date().toISOString(), bot: '@AlbertaAlfaVer1Bot', users: this.users };
+    const payload = { exported_at: new Date().toISOString(), bot: '@Alberta1bot', users: this.users };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1479,7 +1479,7 @@ class AlbertaAdminApp {
     }
     const payloadObj = {
       schema_version: 'variant-a-1.0',
-      bot: '@AlbertaAlfaVer1Bot',
+      bot: '@Alberta1bot',
       backend: this.apiCfg.baseUrl || 'https://alya-archetype-bot.onrender.com',
       storage_mode: 'github-json-sync',
       updated_at: new Date().toISOString(),
