@@ -17,13 +17,13 @@ class AlbertaHubEngine {
     this.defaultTasks = [
       { id: 't_today_50', title: '#50 Запрос от 12.11: Выявить главный триггер женщин 30–50 лет (анализ соцсетей и алгоритмов) + мини-продукт без возражений', status: 'in-progress', tier: 'today', owner: 'gsg', tag: 'Сегодня · Триггер & Продукт' },
       { id: 't_today_49', title: '#49 Запрос от 12.11: Обновить нишу клуба с «гармонизации дома» на трансформацию женщин 30–50 (опора, уверенность, стиль, доход, отношения, тревожность, свои желания)', status: 'done', tier: 'today', owner: 'alberta', tag: 'Сегодня · Позиционирование' },
-      { id: 't_today_48', title: '#48 Запрос от 12.11: Архитектура Telegram-бота (@lermontovplusbot) и воронки подписки на 1 000 000 ₽', status: 'in-progress', tier: 'today', owner: 'gsg', tag: 'Сегодня · Бот 1M ₽' },
+      { id: 't_today_48', title: '#48 Запрос от 12.11: Архитектура Telegram-бота (@Alberta1bot) и воронки подписки на 1 000 000 ₽', status: 'in-progress', tier: 'today', owner: 'gsg', tag: 'Сегодня · Бот 1M ₽' },
       { id: 't_today_47', title: '#47 Запрос от 12.11: Быстрые клиенты и идеи моментальной монетизации для Альберты', status: 'in-progress', tier: 'today', owner: 'gsg', tag: 'Сегодня · Быстрые деньги' },
       { id: 't6', title: 'Провести первые 5 диагностик по авторской методике «Архитектура Опоры» (женщины 30–50 лет)', status: 'todo', tier: 'main', owner: 'alberta', tag: 'Главная · Альберта' },
       { id: 't7', title: 'Подготовить запуск Membership-Клуба «Архитектура Опоры» ($50/мес · 100 резидентов)', status: 'todo', tier: 'main', owner: 'gsg', tag: 'Главная · Масштаб' },
       { id: 't3', title: 'Внедрить ключи Prodamus/ЮKassa для продажи трипваера и мини-продукта', status: 'todo', tier: 'intermediate', owner: 'gsg', tag: 'Промежуточная · Финансы' },
       { id: 't1', title: 'Утвердить чистовые видео из Google VEO 3.1 по 7 готовым сценариям + 30 сек интро', status: 'in-progress', tier: 'intermediate', owner: 'alberta', tag: 'Промежуточная · Контент' },
-      { id: 't2', title: 'Активировать личный бот @lermontovplusbot (нажать /start для привязки Chat ID)', status: 'in-progress', tier: 'intermediate', owner: 'alberta', tag: 'Промежуточная · Бот' },
+      { id: 't2', title: 'Активировать личный бот @Alberta1bot (нажать /start для привязки Chat ID)', status: 'in-progress', tier: 'intermediate', owner: 'alberta', tag: 'Промежуточная · Бот' },
       { id: 't4', title: 'Запустить Международную Академию & Штаб Экспансии 5-в-1 (alberta-hub/international)', status: 'done', tier: 'parallel', owner: 'gsg', tag: 'Параллельная · Хаб' },
       { id: 't5', title: 'Интегрировать Canvas 2D / WebGL скролл-анимацию на 900 кадров WebP & AI-аватар', status: 'done', tier: 'parallel', owner: 'gsg', tag: 'Параллельная · Разработка' }
     ];
@@ -136,7 +136,7 @@ class AlbertaHubEngine {
     this.defaultAssets = [
       { cat: 'hub', title: 'Персональный Бизнес-Хаб & Бренд-Бук (Live GitHub Pages)', url: 'https://unityspirit.github.io/alberta-hub/' },
       { cat: 'hub-5in1', title: '🌌 Международная Академия & Штаб Экспансии 5-в-1', url: 'https://unityspirit.github.io/alberta-hub/international/' },
-      { cat: 'bot', title: '🤖 Личный Telegram-Бот Альберты (@lermontovplusbot)', url: 'https://t.me/lermontovplusbot?start=aliashirani' },
+      { cat: 'bot', title: '🤖 Личный Telegram-Бот Альберты (@Alberta1bot)', url: 'https://t.me/Alberta1bot?start=aliashirani' },
       { cat: 'office', title: 'Виртуальный Офис Global Spirit Group (Remote Control)', url: 'https://unityspirit.github.io/remote-agents-control/' },
       { cat: 'tg', title: 'Личный контакт Alberta в Telegram', url: 'https://t.me/Alberta' },
       { cat: 'repo', title: 'GitHub Репозиторий unityspirit/alberta-hub', url: 'https://github.com/unityspirit/alberta-hub' }
